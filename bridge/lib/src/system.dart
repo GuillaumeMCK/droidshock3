@@ -69,11 +69,15 @@ Future<void> mountConfigfs() async {
   await runCommand('mount', ['-t', 'configfs', 'none', '/sys/kernel/config']);
 }
 
-/// Takes the USB controller from Android's own gadget (adb, MTP...), and
-/// returns the `sys.usb.config` to give it back with [giveUsbBack].
-Future<String> takeUsb() async {
-  String config = await getprop('persist.sys.usb.config');
-  if (config.isEmpty) config = await getprop('sys.usb.config');
+/// The `sys.usb.config` to give USB back with, read before [takeUsb].
+Future<String> androidUsbConfig() async {
+  final String config = await getprop('persist.sys.usb.config');
+  return config.isEmpty ? getprop('sys.usb.config') : config;
+}
+
+/// Takes the USB controller from Android's own gadget (adb, MTP...). Even if
+/// it fails, [giveUsbBack] must follow.
+Future<void> takeUsb() async {
   await setprop('sys.usb.config', 'none');
   // Android unbinds its gadget asynchronously.
   if (!await waitUntil(
@@ -83,8 +87,7 @@ Future<String> takeUsb() async {
   )) {
     log.warn('sys.usb.state still not none after 3 s');
   }
-  log.info('Took USB from Android (was $config)');
-  return config;
+  log.info('Took USB from Android');
 }
 
 Future<void> giveUsbBack(String config) async {

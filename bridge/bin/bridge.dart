@@ -57,21 +57,26 @@ Future<void> _run(List<String> args, Future<void> failed) async {
   await _writeNativeLibrary();
   await mountConfigfs();
 
-  final String usbConfig = await takeUsb();
+  // From here on, a signal has to give USB back: it stops the bridge once
+  // started, rather than killing it halfway.
+  final Completer<void> signaled = .new();
+  for (final ProcessSignal signal in [ProcessSignal.sigterm, .sigint]) {
+    signal.watch().listen((_) {
+      stdout.writeln('Received $signal: shutting down');
+      if (!signaled.isCompleted) signaled.complete();
+    });
+  }
+
+  final String usbConfig = await androidUsbConfig();
   try {
+    await takeUsb();
     final Ds3Bridge bridge = await Ds3Bridge.start(
       clientPid: int.tryParse(options['--client-pid'] ?? ''),
     );
     try {
-      for (final ProcessSignal signal in [ProcessSignal.sigterm, .sigint]) {
-        signal.watch().listen((_) {
-          stdout.writeln('Received $signal: shutting down');
-          unawaited(bridge.close());
-        });
-      }
       stdout.writeln('listening on 127.0.0.1:${bridge.port}');
       await _writeProcessFile(processFile, bridge.port);
-      await Future.any([bridge.done, failed]);
+      await Future.any([bridge.done, failed, signaled.future]);
     } finally {
       await bridge.close();
     }
