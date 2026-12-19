@@ -7,6 +7,7 @@ import 'dart:io';
 import 'package:utils/utils.dart';
 import 'package:bridge_protocol/bridge_protocol.dart';
 
+import 'gadgets.dart';
 import 'logger.dart';
 
 Future<String> getprop(String name) async =>
@@ -111,38 +112,91 @@ Future<bool> _adbEnabled() async {
 
 /// Takes the USB controller from Android's own gadget (adb, MTP...). Even if
 /// it fails, [giveUsbBack] must follow.
+///
+/// Android follows `sys.usb.config` on some phones only. On those with a USB
+/// gadget HAL, its gadget may have to be unbound here.
 Future<void> takeUsb() async {
-  await _setUsbConfig('none', timeout: const Duration(seconds: 3));
+  if (!await _setUsbConfig('none', timeout: const Duration(seconds: 3))) {
+    log.warn('Android did not follow sys.usb.config');
+  }
+  for (final BoundGadget gadget in androidGadgets()) {
+    log.info('Unbinding ${gadget.path} from ${gadget.udc}');
+    unbindGadget(gadget);
+  }
   log.info('Took USB from Android');
 }
 
-/// Gives USB back, through `none` as Android does: that clears the functions
-/// of the config it may have set meanwhile, thinking USB was unplugged.
-Future<void> giveUsbBack(String config) async {
+/// Gives USB back: [config], to the [gadgets] that held it before [takeUsb].
+///
+/// Each step runs only if the one before left USB without a gadget:
+/// `sys.usb.config`, binding [gadgets] again, then asking Android's USB
+/// service, which rebuilds its gadget.
+Future<void> giveUsbBack(String config, List<BoundGadget> gadgets) async {
   try {
     log.info('sys.usb.config is now ${await getprop('sys.usb.config')}');
+    // Through none, as Android does: that clears the functions of the config
+    // it may have set meanwhile, thinking USB was unplugged.
     await _setUsbConfig('none', timeout: const Duration(seconds: 1));
     await _setUsbConfig(config, timeout: const Duration(seconds: 1));
-    log.info('Gave USB back to Android ($config)');
-  } on CommandException catch (err, st) {
+    if (config != 'none' && androidGadgets().isEmpty) {
+      _rebind(gadgets);
+      if (androidGadgets().isEmpty) await _askAndroid(config);
+    }
+    log.info(
+      'Gave USB back to Android ($config): '
+      '${androidGadgets().map((gadget) => gadget.path).join(', ')}',
+    );
+  } on Exception catch (err, st) {
     log.error('Failed to give USB back:', err, st);
   }
 }
 
-/// Sets `sys.usb.config`, and waits for Android to apply it, which it does
-/// asynchronously.
-Future<void> _setUsbConfig(String config, {required Duration timeout}) async {
-  await setprop('sys.usb.config', config);
+void _rebind(List<BoundGadget> gadgets) {
+  for (final BoundGadget gadget in gadgets) {
+    try {
+      log.info('Binding ${gadget.path} to ${gadget.udc} again');
+      rebindGadget(gadget);
+    } on FileSystemException catch (err) {
+      log.warn('Failed to bind it: $err');
+    }
+  }
+}
+
+/// Has Android's USB service set [config] itself. It adds adb on its own.
+Future<void> _askAndroid(String config) async {
+  final String functions = config
+      .split(',')
+      .where((String function) => function != 'adb')
+      .join(',');
+  log.info('Asking Android to set its USB functions ($functions)');
+  await runCommand('svc', [
+    'usb',
+    'setFunctions',
+    if (functions.isNotEmpty) functions,
+  ]);
   if (!await waitUntil(
+    () => androidGadgets().isNotEmpty,
+    timeout: const Duration(seconds: 1),
+  )) {
+    log.warn('USB still has no gadget');
+  }
+}
+
+/// The gadgets that hold a USB controller now.
+List<BoundGadget> androidGadgets() => [
+  for (final String configfs in configfsMounts().take(1))
+    ...boundGadgets('$configfs/usb_gadget'),
+];
+
+/// Sets `sys.usb.config`, and waits for Android to apply it, which it does
+/// asynchronously. Returns whether it did.
+Future<bool> _setUsbConfig(String config, {required Duration timeout}) async {
+  await setprop('sys.usb.config', config);
+  return waitUntil(
     () async => await getprop('sys.usb.state') == config,
     timeout: timeout,
     interval: const Duration(milliseconds: 100),
-  )) {
-    log.warn(
-      'sys.usb.state is still ${await getprop('sys.usb.state')}, not $config, '
-      'after ${timeout.inSeconds} s',
-    );
-  }
+  );
 }
 
 /// Whether [pid] runs a bridge: the PID in a process file may have been

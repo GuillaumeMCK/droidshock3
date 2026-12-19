@@ -46,7 +46,8 @@ The app only installs and starts it. On startup the bridge, logging each step:
 2. Stops a bridge left running by a previous start: SIGTERM, then SIGKILL.
 3. Writes usb_gadget's native library, and mounts configfs if Android hasn't.
 4. Takes USB from Android: backs up `sys.usb.config` (or, if it's `none`,
-   `persist.sys.usb.config`, with adb if USB debugging is on), sets it to `none`, and waits for `sys.usb.state` to follow.
+   `persist.sys.usb.config`, with adb if USB debugging is on), sets it to `none`, and waits for `sys.usb.state` to follow. If Android's gadget still holds the USB
+   controller, which a USB gadget HAL can cause, unbinds it.
 5. Registers the DualShock 3 USB gadget, binds it to the default UDC, and listens on
    `127.0.0.1` at an ephemeral port.
 6. Writes `<pid>:<port>` to the process file so the app can find the port.
@@ -70,4 +71,6 @@ A client disconnecting doesn't shut it down: another can connect.
 
 On shutdown, in order: the watchdog is cancelled, the session is closed, the TCP server
 is closed, the USB gadget is removed, USB is given back to Android, and the process file
-is deleted. A fatal error releases it the same way before exiting.
+is deleted. USB goes back through `sys.usb.config`; if that leaves it without a gadget,
+Android's is bound again, and failing that, `svc usb setFunctions` has Android rebuild
+it. A fatal error releases it the same way before exiting.

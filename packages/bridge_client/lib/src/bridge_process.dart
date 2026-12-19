@@ -82,10 +82,10 @@ final class BridgeProcess(
   }
 
   /// Whether the bridge deletes its process file, which it does last,
-  /// within 3 s.
+  /// within 5 s: giving USB back can take several.
   Future<bool> _exited() => waitUntil(
     () => !File(_processPath).existsSync(),
-    timeout: const Duration(seconds: 3),
+    timeout: const Duration(seconds: 5),
   );
 
   static String? _read(String path) {

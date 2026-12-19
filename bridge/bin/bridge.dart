@@ -68,6 +68,7 @@ Future<void> _run(List<String> args, Future<void> failed) async {
   }
 
   final String usbConfig = await androidUsbConfig();
+  final List<BoundGadget> gadgets = androidGadgets();
   try {
     await takeUsb();
     final Ds3Bridge bridge = await Ds3Bridge.start(
@@ -81,7 +82,7 @@ Future<void> _run(List<String> args, Future<void> failed) async {
       await bridge.close();
     }
   } finally {
-    await giveUsbBack(usbConfig);
+    await giveUsbBack(usbConfig, gadgets);
     // Last: the app waits for it to go.
     if (processFile.existsSync()) await processFile.delete();
   }
