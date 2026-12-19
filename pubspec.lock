@@ -1214,10 +1214,10 @@ packages:
     dependency: transitive
     description:
       name: usb_gadget
-      sha256: d594369a9631ce71bafcaba5eee80793b97f1044d415d2d625395f7bb8cab396
+      sha256: fa6b71609f604716ddea707fe0fac9b27df663cc82fda2d07efa6f71d4e5b095
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.1"
+    version: "2.1.0"
   usb_models:
     dependency: transitive
     description:

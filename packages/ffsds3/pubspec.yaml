@@ -11,7 +11,7 @@ dependencies:
     path: ../ds3
   utils:
     path: ../utils
-  usb_gadget: ^2.0.1
+  usb_gadget: ^2.1.0
 
 dev_dependencies:
   leancode_lint: ^28.0.0
