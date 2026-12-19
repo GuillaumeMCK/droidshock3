@@ -1,6 +1,5 @@
 import 'package:droidshock3/app/app_router.dart';
 
-import '/app/app_shell.dart' show AppSize;
 import '/common/common.dart';
 
 import '../gamepads_cubit.dart';
@@ -10,7 +9,6 @@ final class GamepadStateWidget extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Size(:height, :width) = context.watch<AppSize>();
     final gamepads = context.watch<GamepadsCubit>().state;
 
     usePostFrameEffect(() {
@@ -19,15 +17,7 @@ final class GamepadStateWidget extends HookWidget {
       }
     }, keys: [gamepads.length]);
 
-    return SizedBox(
-      height: height / 4,
-      width: width / 1.25,
-      child: switch (gamepads.length) {
-        <= 0 => _NoGamepadsWidget(),
-        >= 1 => _SelectedGamepad(),
-        _ => throw AssertionError('Unexpected number of gamepads: $gamepads'),
-      },
-    );
+    return gamepads.isEmpty ? _NoGamepadsWidget() : const _SelectedGamepad();
   }
 }
 
@@ -53,9 +43,14 @@ final class _SelectedGamepad extends HookWidget {
         Row(
           spacing: 8,
           children: [
-            Text('${gamepad?.name}', style: textTheme.lead),
+            Expanded(
+              child: Text(
+                '${gamepad?.name}',
+                style: textTheme.lead,
+                overflow: .ellipsis,
+              ),
+            ),
             ShadBadge.outline(child: Text('${gamepad?.id}')),
-            Spacer(),
             RepeatingAnimationBuilder(
               animatable: Tween<double>(begin: 0, end: 1),
               duration: 500.ms,

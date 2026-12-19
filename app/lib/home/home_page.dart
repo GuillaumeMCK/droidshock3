@@ -6,7 +6,6 @@ import '/app/app_router.dart';
 import '/gamepad/widgets/gamepad_state_widget.dart';
 import '/home/widgets/display/player_id.dart';
 import '/home/widgets/dualshock3_widget.dart';
-import '/app/app_shell.dart';
 import '/common/common.dart';
 import 'home_cubit.dart';
 
@@ -17,7 +16,6 @@ class HomePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ShadThemeData(:colorScheme, :textTheme) = context.theme;
-    final Size(:height) = context.watch<AppSize>();
 
     return BlocProvider(
       create: (context) => HomeCubit(
@@ -45,9 +43,7 @@ class HomePage extends StatelessWidget {
             ),
           ),
           ShadSeparator.horizontal(margin: .zero),
-          GamepadStateWidget(),
-          SizedBox(height: height / 12),
-          Expanded(child: Dualshock3Widget()),
+          Expanded(child: Dualshock3Widget(status: GamepadStateWidget())),
           SizedBox(height: 16),
           Padding(
             padding: .only(bottom: 16, top: 8),

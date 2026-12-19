@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:auto_route/auto_route.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 import 'package:ds3/ds3.dart';
@@ -118,7 +120,7 @@ class _SwapDisplay extends StatelessWidget {
           ),
           Icon(
             LucideIcons300.arrowLeftRight,
-            size: width / 6,
+            size: min(width / 6, 80),
             color: colorScheme.muted,
           ),
           Expanded(

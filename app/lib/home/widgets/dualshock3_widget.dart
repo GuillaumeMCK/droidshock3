@@ -1,4 +1,4 @@
-import '/app/app_shell.dart';
+import 'dart:math';
 
 import 'package:lucide_icons_flutter/lucide_icons_200.dart';
 
@@ -10,22 +10,28 @@ import '/home/home_cubit.dart';
 import 'display/pad.dart';
 import 'inputs/inputs.dart';
 
+/// A pad's side, in buttons.
+const _padRatio = 3.25;
+
+/// A trigger's width, in buttons.
+const _triggerRatio = 2.3;
+
 class RightPad extends StatelessWidget {
-  const RightPad({super.key});
+  const RightPad({super.key, required this.btnSize});
+
+  final double btnSize;
 
   @override
   Widget build(BuildContext context) {
-    final Size(:width) = context.watch<AppSize>();
-    final btnSize = width / 8;
     return Stack(
       alignment: .center,
       clipBehavior: .none,
       children: [
-        Pad(dimension: btnSize * 3.25),
+        Pad(dimension: btnSize * _padRatio),
         Positioned.fill(
           child: Joystick(
-            size: width / 1.5,
-            knobSize: width / 7,
+            size: btnSize * 5.33,
+            knobSize: btnSize * 1.14,
             onPressed: (value) => context.read<BridgeCubit>().emitReport(
               .r3,
               value.toDs3Pressure,
@@ -88,21 +94,21 @@ class RightPad extends StatelessWidget {
 }
 
 class LeftPad extends StatelessWidget {
-  const LeftPad({super.key});
+  const LeftPad({super.key, required this.btnSize});
+
+  final double btnSize;
 
   @override
   Widget build(BuildContext context) {
-    final Size(:width) = context.watch<AppSize>();
-    final btnSize = width / 8;
     return Stack(
       alignment: .center,
       clipBehavior: .none,
       children: [
-        Pad(dimension: btnSize * 3.25),
+        Pad(dimension: btnSize * _padRatio),
         Positioned.fill(
           child: Joystick(
-            size: width / 1.5,
-            knobSize: width / 7,
+            size: btnSize * 5.33,
+            knobSize: btnSize * 1.14,
             onPressed: (value) => context.read<BridgeCubit>().emitReport(
               .l3,
               value.toDs3Pressure,
@@ -164,86 +170,83 @@ class LeftPad extends StatelessWidget {
   }
 }
 
-class Triggers extends StatelessWidget {
-  const Triggers({super.key});
+class LeftTriggers extends StatelessWidget {
+  const LeftTriggers({super.key, required this.width});
+
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    final ShadThemeData(:colorScheme, :textTheme) = context.theme;
-    final triggerSize = context.watch<AppSize>().width / 3.5;
-
-    return Row(
-      mainAxisAlignment: .spaceBetween,
+    return _Triggers(
       children: [
-        Container(
-          padding: .all(6),
-          decoration: BoxDecoration(
-            color: colorScheme.ds3Pad,
-            borderRadius: .circular(8),
-          ),
-          child: Column(
-            mainAxisSize: .min,
-            spacing: 4,
-            children: [
-              LButton(
-                2,
-                width: triggerSize,
-                onPressed: (value) => context.read<BridgeCubit>().emitReport(
-                  .l2,
-                  value.toDs3Pressure,
-                ),
-              ),
-              LButton(
-                1,
-                width: triggerSize,
-                onPressed: (value) => context.read<BridgeCubit>().emitReport(
-                  .l1,
-                  value.toDs3Pressure,
-                ),
-              ),
-            ],
-          ),
+        LButton(
+          2,
+          width: width,
+          onPressed: (value) =>
+              context.read<BridgeCubit>().emitReport(.l2, value.toDs3Pressure),
         ),
-        Container(
-          padding: .all(6),
-          decoration: BoxDecoration(
-            color: colorScheme.ds3Pad,
-            borderRadius: .circular(8),
-          ),
-          child: Column(
-            mainAxisSize: .min,
-            spacing: 4,
-            children: [
-              RButton(
-                2,
-                width: triggerSize,
-                onPressed: (value) => context.read<BridgeCubit>().emitReport(
-                  .r2,
-                  value.toDs3Pressure,
-                ),
-              ),
-              RButton(
-                1,
-                width: triggerSize,
-                onPressed: (value) => context.read<BridgeCubit>().emitReport(
-                  .r1,
-                  value.toDs3Pressure,
-                ),
-              ),
-            ],
-          ),
+        LButton(
+          1,
+          width: width,
+          onPressed: (value) =>
+              context.read<BridgeCubit>().emitReport(.l1, value.toDs3Pressure),
         ),
       ],
     );
   }
 }
 
-class CenterControls extends StatelessWidget {
-  const CenterControls({super.key});
+class RightTriggers extends StatelessWidget {
+  const RightTriggers({super.key, required this.width});
+
+  final double width;
 
   @override
   Widget build(BuildContext context) {
-    final Size(:width) = context.watch<AppSize>();
+    return _Triggers(
+      children: [
+        RButton(
+          2,
+          width: width,
+          onPressed: (value) =>
+              context.read<BridgeCubit>().emitReport(.r2, value.toDs3Pressure),
+        ),
+        RButton(
+          1,
+          width: width,
+          onPressed: (value) =>
+              context.read<BridgeCubit>().emitReport(.r1, value.toDs3Pressure),
+        ),
+      ],
+    );
+  }
+}
+
+class _Triggers extends StatelessWidget {
+  const _Triggers({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: .all(6),
+      decoration: BoxDecoration(
+        color: context.colorScheme.ds3Pad,
+        borderRadius: .circular(8),
+      ),
+      child: Column(mainAxisSize: .min, spacing: 4, children: children),
+    );
+  }
+}
+
+class CenterControls extends StatelessWidget {
+  const CenterControls({super.key, required this.btnSize});
+
+  final double btnSize;
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
       spacing: 16,
       mainAxisAlignment: .center,
@@ -255,7 +258,7 @@ class CenterControls extends StatelessWidget {
           ),
         ),
         PSButton(
-          size: width / 12,
+          size: btnSize / 1.5,
           onPressed: (value) =>
               context.read<BridgeCubit>().emitReport(.ps, value.toDs3Pressure),
         ),
@@ -290,28 +293,173 @@ class MotionButton extends StatelessWidget {
   }
 }
 
+/// The on-screen controller, with [status] where the DualShock 3 has nothing:
+/// above it, or in its middle when there's more width than height.
 class Dualshock3Widget extends StatelessWidget {
-  const Dualshock3Widget({super.key});
+  const Dualshock3Widget({super.key, required this.status});
+
+  final Widget status;
+
+  /// On a tablet, thumbs don't get bigger.
+  static const _maxBtnSize = 80.0;
 
   @override
   Widget build(BuildContext context) {
-    return const Padding(
-      padding: .symmetric(horizontal: 8),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final BoxConstraints(maxWidth: width, maxHeight: height) = constraints;
+        if (width > height * 1.25) {
+          return _Landscape(
+            btnSize: min(width / 10, _maxBtnSize),
+            status: status,
+          );
+        }
+        return _Portrait(
+          btnSize: min(width / 8, _maxBtnSize),
+          statusHeight: height / 3.5,
+          status: status,
+        );
+      },
+    );
+  }
+}
+
+class _Portrait extends StatelessWidget {
+  const _Portrait({
+    required this.btnSize,
+    required this.statusHeight,
+    required this.status,
+  });
+
+  final double btnSize;
+  final double statusHeight;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    final triggerWidth = btnSize * _triggerRatio;
+    return Padding(
+      padding: const .symmetric(horizontal: 8),
       child: Column(
-        mainAxisSize: .max,
         children: [
-          MotionButton(),
-          Triggers(),
+          Container(
+            constraints: .new(minHeight: statusHeight, maxWidth: 480),
+            padding: const .symmetric(horizontal: 32, vertical: 8),
+            child: status,
+          ),
+          SizedBox(height: statusHeight / 3),
+          const MotionButton(),
+          Row(
+            mainAxisAlignment: .spaceBetween,
+            children: [
+              LeftTriggers(width: triggerWidth),
+              RightTriggers(width: triggerWidth),
+            ],
+          ),
           Expanded(
             child: Row(
               mainAxisAlignment: .spaceBetween,
               crossAxisAlignment: .stretch,
-              children: [LeftPad(), RightPad()],
+              children: [
+                _FitHeight(
+                  btnSize: btnSize,
+                  builder: (btnSize) => LeftPad(btnSize: btnSize),
+                ),
+                _FitHeight(
+                  btnSize: btnSize,
+                  builder: (btnSize) => RightPad(btnSize: btnSize),
+                ),
+              ],
             ),
           ),
-          CenterControls(),
+          CenterControls(btnSize: btnSize),
         ],
       ),
+    );
+  }
+}
+
+class _Landscape extends StatelessWidget {
+  const _Landscape({required this.btnSize, required this.status});
+
+  final double btnSize;
+  final Widget status;
+
+  @override
+  Widget build(BuildContext context) {
+    final triggerWidth = btnSize * _triggerRatio;
+    return Padding(
+      padding: const .fromLTRB(8, 8, 8, 0),
+      child: Row(
+        crossAxisAlignment: .stretch,
+        children: [
+          Column(
+            crossAxisAlignment: .start,
+            children: [
+              LeftTriggers(width: triggerWidth),
+              Expanded(
+                child: _FitHeight(
+                  btnSize: btnSize,
+                  builder: (btnSize) => LeftPad(btnSize: btnSize),
+                ),
+              ),
+            ],
+          ),
+          Expanded(
+            child: Padding(
+              padding: const .symmetric(horizontal: 16),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: const .new(maxWidth: 416),
+                          child: status,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const MotionButton(),
+                  FittedBox(
+                    fit: .scaleDown,
+                    child: CenterControls(btnSize: btnSize),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Column(
+            crossAxisAlignment: .end,
+            children: [
+              RightTriggers(width: triggerWidth),
+              Expanded(
+                child: _FitHeight(
+                  btnSize: btnSize,
+                  builder: (btnSize) => RightPad(btnSize: btnSize),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Builds a pad with buttons of [btnSize], or smaller if it would be too tall:
+/// they would overlap.
+class _FitHeight extends StatelessWidget {
+  const _FitHeight({required this.btnSize, required this.builder});
+
+  final double btnSize;
+  final Widget Function(double btnSize) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) =>
+          builder(min(btnSize, constraints.maxHeight / _padRatio)),
     );
   }
 }
