@@ -45,8 +45,8 @@ The app only installs and starts it. On startup the bridge, logging each step:
    configfs/FunctionFS, USB controllers, gadgets, USB properties) for bug reports.
 2. Stops a bridge left running by a previous start: SIGTERM, then SIGKILL.
 3. Writes usb_gadget's native library, and mounts configfs if Android hasn't.
-4. Takes USB from Android: backs up `persist.sys.usb.config`, sets `sys.usb.config` to
-   `none`, and waits for `sys.usb.state` to follow.
+4. Takes USB from Android: backs up `sys.usb.config` (or, if it's `none`,
+   `persist.sys.usb.config`, with adb if USB debugging is on), sets it to `none`, and waits for `sys.usb.state` to follow.
 5. Registers the DualShock 3 USB gadget, binds it to the default UDC, and listens on
    `127.0.0.1` at an ephemeral port.
 6. Writes `<pid>:<port>` to the process file so the app can find the port.
