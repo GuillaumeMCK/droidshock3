@@ -9,12 +9,20 @@ import 'package:usb_gadget/usb_gadget.dart';
 import 'board/board.dart';
 import 'reports/feature_reports.dart';
 
-(Gadget gadget, Dualshock3 dualshock3) createDualshock3([
-  String name = 'ds3_gadget',
-]) {
+const _gadgetName = 'ds3_gadget';
+
+/// Removes the gadget that a process killed since had registered: its name
+/// would still be taken.
+Future<void> removeLeftoverDualshock3() async {
+  for (final RegisteredGadget gadget in await RegisteredGadget.all()) {
+    if (gadget.name == _gadgetName) await gadget.remove();
+  }
+}
+
+(Gadget gadget, Dualshock3 dualshock3) createDualshock3() {
   final dualshock3 = Dualshock3();
   final gadget = Gadget(
-    name: name,
+    name: _gadgetName,
     id: Id(vendor: 0x054C, product: 0x0268),
     class_: .interfaceSpecific(),
     strings: {

@@ -2,15 +2,13 @@ import 'dart:io';
 
 import 'package:utils/utils.dart';
 
-import 'system.dart';
+import 'configfs.dart';
+import 'properties.dart';
 
 /// What a bug report needs to know about the device, one `name: value` per
 /// line. Best-effort: what can't be read shows as `?`.
 Future<String> describeDevice() async {
-  final List<String> configfs = configfsMounts();
-  final String? gadgets = configfs.isEmpty
-      ? null
-      : '${configfs.first}/usb_gadget';
+  final String? configfs = configfsPath();
   final Map<String, String> lines = {
     'Device':
         '${await _prop('ro.product.manufacturer')} '
@@ -25,23 +23,25 @@ Future<String> describeDevice() async {
       '0' => 'permissive',
       final String other => other,
     },
-    'configfs': configfs.isEmpty ? 'not mounted' : configfs.join(', '),
+    'configfs': configfs ?? 'not mounted',
     // Its module loads when a gadget first uses it.
     'FunctionFS': _read('/proc/filesystems').contains('\tfunctionfs')
         ? 'loaded'
         : 'not loaded yet',
     'USB controllers': _list('/sys/class/udc').join(', '),
-    'Gadgets': gadgets == null
+    'Gadgets': configfs == null
         ? '-'
-        : _list(gadgets)
+        : _list('$configfs/usb_gadget')
               .map(
-                (String name) => '$name (UDC: ${_read('$gadgets/$name/UDC')})',
+                (String name) =>
+                    '$name (UDC: ${_read('$configfs/usb_gadget/$name/UDC')})',
               )
               .join(', '),
     'USB props':
         'config=${await _prop('sys.usb.config')}, '
         'state=${await _prop('sys.usb.state')}, '
         'persist=${await _prop('persist.sys.usb.config')}, '
+        'configfs=${await _prop('sys.usb.configfs')}, '
         'controller=${await _prop('sys.usb.controller')}',
   };
   return [
