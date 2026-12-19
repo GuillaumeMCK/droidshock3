@@ -40,10 +40,6 @@ enum DS3Input {
     assert(hasAnalog, '$name has no pressure byte');
     return bit + 9;
   }
-
-  bool get isLeftStick => this == leftStickX || this == leftStickY;
-
-  bool get isRightStick => this == rightStickX || this == rightStickY;
 }
 
 /// A stick position: each axis from 0 to 255, 128 centered.

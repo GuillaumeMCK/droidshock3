@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:ds3/ds3.dart';
+
 /// Converts normalized sensor and input values to DS3 wire format.
 extension Ds3Conversion on double {
   /// Accelerometer m/s² → DS3 10-bit unsigned (center = 511).
@@ -21,7 +23,16 @@ extension Ds3Conversion on double {
   /// Analog pressure [0.0–1.0] → DS3 byte (0–255).
   int get toDs3Pressure => (this * 255).round().clamp(0, 255);
 
-  /// Stick axis [-1.0–1.0] → DS3 byte (0–255, center = 127).
+  /// Gamepad event value → [input]'s DS3 byte. Gamepads report up as 1.0,
+  /// which is 0 on the DS3's Y axes.
+  int toDs3Input(DS3Input input) => switch (input) {
+    .leftStickY || .rightStickY => (-this).toDs3Stick,
+    .leftStickX || .rightStickX => toDs3Stick,
+    _ when input.hasAnalog => toDs3Pressure,
+    _ => (this >= .1).toDs3Pressure,
+  };
+
+  /// Stick axis [-1.0–1.0] → DS3 byte (0–255, center = 128).
   int get toDs3Stick => ((this + 1) / 2 * 255).round().clamp(0, 255);
 }
 

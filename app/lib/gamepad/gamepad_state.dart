@@ -37,25 +37,19 @@ class GamepadState {
 
   String get name => gamepad.name;
 
-  Map<String, bool> get buttons => gamepad.state.buttonInputs;
-
-  Map<String, double> get analog => gamepad.state.analogInputs;
-
   Map<Enum, DS3Input> get mapping => Map.unmodifiable(_mapping);
 
-  void remap(DS3Input a, DS3Input b) {
-    final keyA = _keyFor(a);
-    final keyB = _keyFor(b);
-    if (keyA != null && keyB != null) {
-      final tmp = _mapping[keyA];
-      _mapping[keyA] = _mapping[keyB] ?? defaultMapping[keyB]!;
-      _mapping[keyB] = tmp ?? defaultMapping[keyA]!;
-    }
-  }
+  /// Swaps [a] and [b], for every gamepad input mapped to them: triggers
+  /// have two, a button and an axis.
+  void remap(DS3Input a, DS3Input b) => _mapping.updateAll(
+    (_, input) => switch (input) {
+      _ when input == a => b,
+      _ when input == b => a,
+      _ => input,
+    },
+  );
 
   void restoreMap() => _mapping = Map.of(defaultMapping);
-
-  void dispose() => gamepad.dispose();
 
   Stream<(DS3Input, double)> get onEvent => Gamepads.normalizedEvents
       .where((e) => e.gamepadId == id) // Only events for this gamepad.
@@ -82,7 +76,4 @@ class GamepadState {
       return true;
     });
   }
-
-  Enum? _keyFor(DS3Input value) =>
-      _mapping.entries.where((e) => e.value == value).firstOrNull?.key;
 }
