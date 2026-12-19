@@ -22,7 +22,8 @@ the on-screen controls, or with a Bluetooth gamepad paired to the phone.
 1. Download `droidshock3-…-arm64-v8a.apk` from the
    [latest release](https://github.com/GuillaumeMCK/droidshock3/releases/latest)
    and install it.
-2. Open Droidshock 3, and grant it root access when your root manager asks.
+2. Open Droidshock 3, and allow it root access: in the prompt if there is one,
+   or in your root manager.
 3. Plug the phone into the PS3.
 4. Press **PS** on the screen: the PS3 gives the controller a player number,
    which the LEDs at the top show.

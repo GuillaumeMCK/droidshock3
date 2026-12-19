@@ -2,36 +2,25 @@ part of 'bootstrap_cubit.dart';
 
 sealed class BootstrapState {
   const BootstrapState();
-
-  int get step => switch (this) {
-    BootstrapLoading(:final step) => step,
-    _ => 0,
-  };
 }
 
-final class BootstrapInitial extends BootstrapState {
-  const BootstrapInitial();
+/// Waiting for the user to allow root.
+final class BootstrapNeedsRoot extends BootstrapState {
+  const BootstrapNeedsRoot();
 }
 
+/// Starting the bridge.
 final class BootstrapLoading extends BootstrapState {
-  const BootstrapLoading({this.currentTask, required this.step});
-
-  final String? currentTask;
-
-  @override
-  final int step;
+  const BootstrapLoading();
 }
 
 final class BootstrapLoaded extends BootstrapState {
-  const BootstrapLoaded({required this.elapsed});
-
-  final Duration elapsed;
+  const BootstrapLoaded();
 }
 
 final class BootstrapError extends BootstrapState {
-  const BootstrapError(this.task, this.err, [this.stackTrace]);
+  const BootstrapError(this.error, [this.stackTrace]);
 
-  final String task;
-  final Object err;
+  final Object error;
   final StackTrace? stackTrace;
 }

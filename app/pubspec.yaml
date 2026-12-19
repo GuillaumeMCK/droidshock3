@@ -22,9 +22,7 @@ dependencies:
     path: ../packages/utils
   # -- Pub packages --
   auto_route: ^11.2.0
-  flutter_native_splash: ^2.4.8
   flutter_bloc: ^9.1.1
-  injectable: ^3.0.0
   leancode_hooks: ^0.1.2+1
   path_provider: ^2.1.6
   shadcn_ui: ^0.61.2
@@ -32,15 +30,17 @@ dependencies:
   sensors_plus: ^7.1.1
   screen_brightness: ^2.1.11
   lucide_icons_flutter: ^4.0.3
-  bloc: ^9.2.1
   provider: ^6.1.5+1
-  get_it: ^9.3.0
 
 dev_dependencies:
   auto_route_generator: ^10.6.0
   build_runner: ^2.16.1
-  flutter_gen_runner: ^5.15.0
-  injectable_generator: ^3.1.3
+  bridge_protocol:
+    path: ../packages/bridge_protocol
+  flutter_test:
+    sdk: flutter
+  # Generates the splash screen, configured below.
+  flutter_native_splash: ^2.4.8
   leancode_lint: ^28.0.0
   lints: ^6.1.0
 
@@ -48,9 +48,6 @@ flutter:
   uses-material-design: false
   assets:
     - assets/bridge
-
-flutter_gen:
-  output: lib/common/gen/
 
 flutter_native_splash:
   color: "#F9F9F9"
@@ -65,5 +62,5 @@ scripts:
     dart format lib/;
   gen:
     dart pub get;
-    dart run build_runner build --delete-conflicting-outputs;
+    dart run build_runner build;
 

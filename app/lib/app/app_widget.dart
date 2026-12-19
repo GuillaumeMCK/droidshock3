@@ -1,27 +1,19 @@
-import 'package:flutter/widgets.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import '/bridge/bridge_cubit.dart';
-import '/gamepad/gamepads_cubit.dart';
 import '/bootstrap/bootstrap_cubit.dart';
-import '/common/hooks.dart';
-import '/common/styles/styles.dart';
+import '/common/common.dart';
 import '/common/widgets/utils/no_scroll_behavior.dart';
-import '/injection.dart';
 import 'app_router.dart';
 import 'app_system_ui.dart';
 import 'app_router.gr.dart';
 
 class AppWidget extends HookWidget {
-  const AppWidget({required this.title, super.key});
-
-  final String title;
+  const AppWidget({super.key});
 
   @override
   Widget build(BuildContext context) {
     final router = useMemoized(AppRouter.new);
-    final bootstrap = useBlocState(getIt<BootstrapCubit>());
+    final bootstrap = context.watch<BootstrapCubit>().state;
 
     usePostFrameEffect(
       () => switch (bootstrap) {
@@ -32,7 +24,7 @@ class AppWidget extends HookWidget {
     );
 
     return ShadApp.router(
-      title: title,
+      title: 'DroidShock 3',
       themeMode: .system,
       theme: lightTheme,
       darkTheme: darkTheme,
@@ -42,13 +34,7 @@ class AppWidget extends HookWidget {
       localizationsDelegates: const [GlobalWidgetsLocalizations.delegate],
       shortcuts: {...WidgetsApp.defaultShortcuts},
       actions: {...WidgetsApp.defaultActions},
-      builder: (context, child) => MultiBlocProvider(
-        providers: [
-          BlocProvider.value(value: getIt<BridgeCubit>()),
-          BlocProvider.value(value: getIt<GamepadsCubit>()),
-        ],
-        child: AppSystemUI(child: child!),
-      ),
+      builder: (context, child) => AppSystemUI(child: child!),
     );
   }
 }

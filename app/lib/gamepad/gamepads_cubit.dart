@@ -7,7 +7,6 @@ import 'gamepad_state.dart';
 
 part 'gamepads_state.dart';
 
-@lazySingleton
 class GamepadsCubit extends Cubit<GamepadsState> with Loggable {
   GamepadsCubit() : super(GamepadsState()) {
     _pollingTimer = .periodic(const Duration(seconds: 1), (_) async {

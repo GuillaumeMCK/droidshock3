@@ -53,14 +53,6 @@ class _BridgeControls extends HookWidget {
               '$error\n$stackTrace',
               style: textTheme.muted.xs,
             ),
-            BridgeClosed(previousState: final BridgeError status) => Text(
-              '${status.error}\n${status.stackTrace}',
-              style: textTheme.muted.xs,
-            ),
-            BridgeClosed() => Text(
-              'Bridge is ${state.previousState.type.name.toUpperCase()} and closed.',
-              style: textTheme.muted.sm,
-            ),
             _ => null,
           },
           Row(

@@ -4,4 +4,4 @@ library;
 
 export 'src/bridge_connection.dart';
 export 'src/bridge_process.dart';
-export 'src/root.dart';
+export 'src/root.dart' show hasRoot;
