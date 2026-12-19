@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gamepads/gamepads.dart' show GamepadController;
 import 'package:sensors_plus/sensors_plus.dart';
 
-import '/dualshock3/conversion.dart';
+import '/home/conversion.dart';
 import '/bridge/bridge_cubit.dart';
 import '/gamepad/gamepad_state.dart';
 import '/gamepad/gamepads_cubit.dart';

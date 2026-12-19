@@ -4,11 +4,11 @@ import 'package:lucide_icons_flutter/lucide_icons_200.dart';
 
 import '/bridge/bridge_cubit.dart';
 import '/common/common.dart';
-import '/dualshock3/conversion.dart';
+import '/home/conversion.dart';
 import '/home/home_cubit.dart';
 
-import 'widgets/display/pad.dart';
-import 'widgets/inputs/inputs.dart';
+import 'display/pad.dart';
+import 'inputs/inputs.dart';
 
 class RightPad extends StatelessWidget {
   const RightPad({super.key});
