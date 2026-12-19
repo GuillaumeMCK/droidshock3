@@ -34,8 +34,8 @@ enum DS3Input {
   /// shoulder buttons and the face buttons.
   bool get hasAnalog => index >= up.index && index <= square.index;
 
-  /// Where the button's pressure is in the input report: from 14 for UP to
-  /// 25 for SQUARE.
+  /// Where the button's pressure is in the input report: from 13 for UP to
+  /// 24 for SQUARE.
   int get analogByte {
     assert(hasAnalog, '$name has no pressure byte');
     return bit + 9;
