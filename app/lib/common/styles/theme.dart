@@ -44,8 +44,6 @@ ShadThemeData _themeData(bool isDark) {
     brightness: isDark ? .dark : .light,
     colorScheme: colorScheme,
     textTheme: textTheme(colorScheme),
-    popoverTheme: _popoverTheme(colorScheme),
-    accordionTheme: const ShadAccordionTheme(padding: .all(4)),
     cardTheme: ShadCardTheme(
       backgroundColor: colorScheme.card,
       border: .all(width: 1),
@@ -60,16 +58,6 @@ ShadThemeData _themeData(bool isDark) {
         strokeAlign: BorderSide.strokeAlignOutside,
       ),
       padding: const .symmetric(horizontal: 24, vertical: 16),
-    ),
-    selectTheme: ShadSelectTheme(
-      decoration: ShadDecoration(
-        color: colorScheme.transparent,
-        border: .none,
-        secondaryErrorBorder: .all(color: colorScheme.destructive),
-      ),
-      padding: const .symmetric(horizontal: 8, vertical: 6),
-      anchor: const ShadAnchorAuto(),
-      popoverReverseDuration: 50.ms,
     ),
     buttonSizesTheme: _buttonsSizes,
     primaryButtonTheme: ShadButtonTheme(
@@ -129,28 +117,10 @@ final _buttonsDecoration = ShadDecoration(
   secondaryFocusedBorder: .all(radius: _buttonFocusRadius),
 );
 
-ShadPopoverTheme _popoverTheme(ShadColorScheme colorScheme) {
-  return ShadPopoverTheme(
-    padding: const .all(2),
-    shadows: const [],
-    reverseDuration: 100.ms,
-    decoration: ShadDecoration(
-      color: colorScheme.input.alphaGhost,
-      border: .all(color: colorScheme.border, radius: const .all(.circular(6))),
-    ),
-  );
-}
-
 extension ThemeUtilsX on BuildContext {
   ShadThemeData get theme => ShadTheme.of(this);
 
   ShadTextTheme get textTheme => ShadTheme.of(this).textTheme;
 
   ShadColorScheme get colorScheme => ShadTheme.of(this).colorScheme;
-
-  Brightness get brightness => ShadTheme.of(this).brightness;
-
-  bool get isDark => brightness == .dark;
-
-  bool get isLight => brightness == .light;
 }

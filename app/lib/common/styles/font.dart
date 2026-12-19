@@ -57,26 +57,14 @@ extension FontX on ShadTextTheme {
   TextStyle get xs => custom['xs']!;
 
   TextStyle get xxs => custom['xxs']!;
-
-  TextStyle get keyboard => custom['keyboard']!;
 }
 
 extension TextStyleX on TextStyle {
-  TextStyle get italic => copyWith(fontStyle: FontStyle.italic);
-
-  TextStyle get regular => copyWith(fontWeight: FontWeight.w400);
-
   TextStyle get medium => copyWith(fontWeight: FontWeight.w500);
 
   TextStyle get semibold => copyWith(fontWeight: FontWeight.w600);
 
-  TextStyle get bold => copyWith(fontWeight: FontWeight.w700);
-
   TextStyle get extraBold => copyWith(fontWeight: FontWeight.w900);
-
-  TextStyle get underline => copyWith(decoration: TextDecoration.underline);
-
-  TextStyle get strike => copyWith(decoration: TextDecoration.lineThrough);
 
   TextStyle get mono => copyWith(fontFamily: kDefaultFontFamilyMono);
 
@@ -87,10 +75,6 @@ extension TextStyleX on TextStyle {
   TextStyle get xxs => copyWith(fontSize: 12, height: 1);
 
   TextStyle withColor(Color color) => copyWith(color: color);
-
-  TextStyle get white => withColor(const Color(0xFFFFFFFF));
-
-  TextStyle get black => withColor(const Color(0xFF000000));
 
   TextStyle get noHeight => copyWith(height: 0);
 

@@ -10,5 +10,3 @@ export 'hooks.dart';
 export 'package:utils/utils.dart' show Loggable, Logger;
 
 export 'styles/styles.dart';
-
-export 'widgets/layout/gap.dart';

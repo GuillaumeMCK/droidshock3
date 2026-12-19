@@ -46,9 +46,9 @@ class HomePage extends StatelessWidget {
           ),
           ShadSeparator.horizontal(margin: .zero),
           GamepadStateWidget(),
-          Gap(height / 12),
+          SizedBox(height: height / 12),
           Expanded(child: Dualshock3Widget()),
-          Gap(16),
+          SizedBox(height: 16),
           Padding(
             padding: .only(bottom: 16, top: 8),
             child: Align(

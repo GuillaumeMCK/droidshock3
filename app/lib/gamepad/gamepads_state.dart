@@ -25,20 +25,9 @@ final class GamepadsState extends Iterable<GamepadController> {
     }
   }
 
-  void remove(String id) {
-    if (_selected case GamepadController(:final id) when id == id) {
-      _selected = null;
-    }
-    if (_gamepads[id] != null) {
-      _gamepads.remove(id);
-    }
-  }
-
   GamepadsState get clone => GamepadsState()
     .._gamepads.addAll(_gamepads)
     .._selected = _selected;
-
-  GamepadController? operator [](int id) => elementAt(id);
 
   @override
   Iterator<GamepadController> get iterator => _gamepads.values.iterator;
