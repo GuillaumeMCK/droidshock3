@@ -14,7 +14,7 @@ class BatterySaverPage extends HookWidget {
       return () {
         ScreenBrightness.instance.resetApplicationScreenBrightness();
       };
-    });
+    }, const []);
     return GestureDetector(
       onDoubleTap: () => context.back(),
       child: ColoredBox(color: Color(0xFF000000), child: SizedBox.expand()),
