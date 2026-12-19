@@ -43,7 +43,7 @@ jobs:
       - name: Check version
         id: version
         run: |
-          version=$(sed -n 's/^version: *//p' droidshock3/pubspec.yaml)
+          version=$(sed -n 's/^version: *//p' app/pubspec.yaml)
           version=${version%%+*} # Without the build number.
           echo "version=$version" >> "$GITHUB_OUTPUT"
           if [[ $GITHUB_REF == refs/tags/v* && $GITHUB_REF_NAME != "v$version" ]]; then
@@ -57,8 +57,8 @@ jobs:
           java-version: 21
           cache: gradle
           cache-dependency-path: |
-            droidshock3/android/*.gradle*
-            droidshock3/android/gradle/wrapper/gradle-wrapper.properties
+            app/android/*.gradle*
+            app/android/gradle/wrapper/gradle-wrapper.properties
 
       - uses: subosito/flutter-action@v2
         with:
@@ -74,11 +74,11 @@ jobs:
 
       # Routes, injection and assets are generated, not committed.
       - name: Generate code
-        working-directory: droidshock3
+        working-directory: app
         run: dart run build_runner build --delete-conflicting-outputs
 
       # The bridge embeds usb_gadget's Rust library, which
-      # tool/build_bridge.sh builds; an empty one is enough to analyze it.
+      # scripts/build_bridge.dart builds; an empty one is enough to analyze it.
       - name: Generate bridge code
         working-directory: bridge
         run: |
@@ -86,7 +86,7 @@ jobs:
           dart run build_runner build --delete-conflicting-outputs
 
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed protocol ffsds3 bridge droidshock3/lib
+        run: dart format --output=none --set-exit-if-changed app/lib bridge packages scripts
 
       - name: Analyze
         run: flutter analyze
@@ -94,7 +94,7 @@ jobs:
       # Read by android/app/build.gradle.kts.
       - name: Set up signing
         if: env.ANDROID_KEYSTORE_BASE64 != ''
-        working-directory: droidshock3/android
+        working-directory: app/android
         run: |
           base64 --decode <<< "$ANDROID_KEYSTORE_BASE64" > upload-keystore.jks
           cat > key.properties <<EOF
@@ -112,13 +112,13 @@ jobs:
 
       # The bridge binary in assets/ is arm64, so the app is too.
       - name: Build
-        working-directory: droidshock3
+        working-directory: app
         run: flutter build apk --release --no-pub --target-platform android-arm64
 
       - name: Package
         run: |
           mkdir -p dist
-          cp droidshock3/build/app/outputs/flutter-apk/app-release.apk \
+          cp app/build/app/outputs/flutter-apk/app-release.apk \
             "dist/droidshock3-${{ steps.version.outputs.version }}-arm64-v8a.apk"
 
       - uses: actions/upload-artifact@v7

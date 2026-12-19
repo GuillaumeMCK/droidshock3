@@ -2,31 +2,29 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bridge_protocol/bridge_protocol.dart';
 import 'package:ffsds3/ffsds3.dart';
-import 'package:using/using.dart';
 
-import 'android.dart';
 import 'logger.dart';
 import 'session.dart';
+
+/// How often the bridge checks whether the client process is still alive.
+const _clientCheckInterval = Duration(seconds: 1);
 
 /// Bridges the DualShock 3 USB gadget and one client on a loopback TCP port:
 /// the client's input reports go to the host, the host's output reports to
 /// the client.
-final class Ds3Bridge with Releasable, BridgeLogger {
-  Ds3Bridge._(this._server, this._gadget, this._ds3, {this.usbConfigBackup}) {
-    _server.listen(_onConnection, onDone: release);
+final class Ds3Bridge {
+  Ds3Bridge._(this._server, this._gadget, this._ds3) {
+    _server.listen(_onConnection, onDone: close);
     _ds3.onOutputReport = (_) => _sendOutputReport();
   }
 
-  /// Binds the gadget to the USB controller and starts listening.
-  ///
-  /// Shuts down when the client asks to, or once [clientPid] exits, if given.
-  /// Then restores `sys.usb.config` to [usbConfigBackup], if given.
-  static Future<Ds3Bridge> start({
-    int? clientPid,
-    String? usbConfigBackup,
-  }) async {
-    final (gadget, ds3) = createDualshock3();
+  /// Binds the gadget to the USB controller and listens on a loopback port.
+  /// It closes itself on the client's shutdown frame, or once [clientPid]
+  /// exits, if given.
+  static Future<Ds3Bridge> start({int? clientPid}) async {
+    final (Gadget gadget, Dualshock3 ds3) = createDualshock3();
     RawServerSocket? server;
     try {
       server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
@@ -36,30 +34,37 @@ final class Ds3Bridge with Releasable, BridgeLogger {
       await gadget.remove();
       rethrow;
     }
-    final bridge = Ds3Bridge._(
-      server,
-      gadget,
-      ds3,
-      usbConfigBackup: usbConfigBackup,
-    );
+    final Ds3Bridge bridge = ._(server, gadget, ds3);
     if (clientPid != null) bridge._watchClient(clientPid);
     return bridge;
   }
 
-  final String? usbConfigBackup;
-
   final RawServerSocket _server;
   final Gadget _gadget;
   final Dualshock3 _ds3;
-  final Completer<void> _released = .new();
 
   Session? _session;
   Timer? _clientWatchdog;
+  Future<void>? _closing;
+  final Completer<void> _done = .new();
 
   int get port => _server.port;
 
-  /// Completes once [release] has removed the gadget.
-  Future<void> get released => _released.future;
+  /// Closes the client, the server, then removes the gadget. Every call
+  /// returns the same future, which completes once the gadget is removed.
+  Future<void> close() => _closing ??= _close();
+
+  Future<void> _close() async {
+    _clientWatchdog?.cancel();
+    _ds3.onOutputReport = null;
+    _session?.close();
+    await _server.close();
+    await _gadget.remove();
+    _done.complete();
+  }
+
+  /// Completes once closed, whoever closed it.
+  Future<void> get done => _done.future;
 
   void _onConnection(RawSocket socket) {
     if (_session case final Session session) {
@@ -84,38 +89,24 @@ final class Ds3Bridge with Releasable, BridgeLogger {
     _session = null;
   }
 
-  void _onFrame(Op op, Uint8List payload) => switch (op) {
-    .inputReport => _ds3.input.update(payload),
-    .shutdown => release(),
-    .outputReport => log.warn('Unexpected output report from the client'),
-  };
+  void _onFrame(Op op, Uint8List payload) {
+    switch (op) {
+      case .inputReport:
+        _ds3.input.update(payload);
+      case .shutdown:
+        unawaited(close());
+      case .outputReport:
+        log.warn('Unexpected output report from the client');
+    }
+  }
 
   /// Forwards the host's output report, rumble included, as it arrives.
   void _sendOutputReport() => _session?.send(.outputReport, _ds3.output.bytes);
 
   void _watchClient(int pid) {
     log.info('Watching client PID $pid');
-    _clientWatchdog = .periodic(kPidPollInterval, (_) {
-      if (!Directory('/proc/$pid').existsSync()) release();
+    _clientWatchdog = .periodic(_clientCheckInterval, (_) {
+      if (!Directory('/proc/$pid').existsSync()) unawaited(close());
     });
-  }
-
-  /// Stops the bridge: the client, the server, then the gadget. Further
-  /// calls do nothing; [released] completes when it's done.
-  @override
-  Future<void> release() async {
-    if (isReleased) return;
-    super.release();
-
-    _clientWatchdog?.cancel();
-    _ds3.onOutputReport = null;
-    _session?.release();
-
-    await _server.close();
-    await _gadget.remove();
-    if (usbConfigBackup case final String config) {
-      await Android.restoreUsb(config);
-    }
-    _released.complete();
   }
 }

@@ -8,12 +8,13 @@ environment:
 resolution: workspace
 
 dependencies:
-  protocol:
-    path: ../protocol
+  bridge_protocol:
+    path: ../packages/bridge_protocol
+  utils:
+    path: ../packages/utils
   ffsds3:
-    path: ../ffsds3
+    path: ../packages/ffsds3
   embed_annotation: ^1.2.3
-  using: ^1.0.5
 
 dev_dependencies:
   build_runner: ^2.16.1

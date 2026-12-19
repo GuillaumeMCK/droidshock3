@@ -1,11 +1,11 @@
 # bridge
 
-A single-client TCP server that runs on-device, sitting between the `droidshock3` Flutter
-app and the [`ffsds3`](../ffsds3/README.md) USB gadget. The bridge owns the full gadget
-lifecycle — registration, UDC binding, HID report streaming, and teardown.
+A single-client TCP server that runs on-device, between the app and the
+[`ffsds3`](../packages/ffsds3/README.md) USB gadget. It owns the gadget's whole lifecycle:
+registration, UDC binding, HID report streaming, and teardown.
 
 ```
-Flutter app (droidshock3)
+app (bridge_client)
         │  TCP · loopback
         ▼
    Ds3Bridge (bridge)
@@ -20,8 +20,8 @@ Flutter app (droidshock3)
 ## Protocol
 
 Every message in both directions is a fixed **49-byte frame**: 1 opcode byte followed by
-48 bytes of HID payload. Frames are accumulated in a growable buffer and dispatched only
-when a complete frame is available, handling partial TCP reads correctly.
+48 bytes of HID payload, defined in [`bridge_protocol`](../packages/bridge_protocol). Frames may
+arrive split or merged in TCP reads: only complete ones are dispatched.
 
 | Direction       | Opcode         | Value  | Meaning                                      |
 |-----------------|----------------|--------|----------------------------------------------|
@@ -31,7 +31,7 @@ when a complete frame is available, handling partial TCP reads correctly.
 
 ## Usage
 
-Build it for Android with `tool/build_bridge.sh` (see the script), then run it as root:
+Build it for Android with `scripts/build_bridge.dart`, then run it as root:
 
 ```bash
 ./bridge \
