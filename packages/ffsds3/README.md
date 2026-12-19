@@ -26,8 +26,7 @@ import 'package:usb_gadget/usb_gadget.dart';
 final (gadget, controller) = createDualshock3();
 
 try {
-  final reg = await gadget.register()..bind(defaultUDC);
-  await reg.udc?.awaitState(.configured);
+  await gadget.bind(); // To the default USB controller.
 
   controller.input.setInput(DS3Input.cross, 255);
   controller.input.setLeftStick((x: 200, y: 60));
@@ -86,11 +85,11 @@ final block = controller.eeprom.readBlock(); // 16-byte aligned block
 
 ## Device identifiers
 
-`createDualshock3()` accepts optional overrides for the MAC addresses and serial number
+`Dualshock3()` accepts optional overrides for the MAC addresses and serial number
 that are normally burned in at manufacturing time.
 
 ```dart
-final (gadget, controller) = createDualshock3(
+final controller = Dualshock3(
   deviceAddr: [0x00, 0x1A, 0x2B, 0xCC, 0xDD, 0xEE],
   pairedAddr: [0xAA, 0xBB, 0xCC, 0x11, 0x22, 0x33],
   serialnumber: 0xDEADBEEF,
