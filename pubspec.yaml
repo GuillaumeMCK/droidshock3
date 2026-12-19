@@ -1,11 +1,14 @@
-name: dualshock3_workspace
+name: droidshock3_workspace
 publish_to: none
 
 environment:
   sdk: ^3.14.0
 
 workspace:
-  - protocol
+  - app
   - bridge
-  - droidshock3
-  - ffsds3
+  - packages/bridge_client
+  - packages/bridge_protocol
+  - packages/ds3
+  - packages/ffsds3
+  - packages/utils

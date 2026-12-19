@@ -1,83 +1,70 @@
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:using/using.dart';
+import 'package:bridge_protocol/bridge_protocol.dart';
 
 import 'logger.dart';
 
-import 'package:protocol/protocol.dart';
+typedef FrameHandler = void Function(Op op, Uint8List payload);
 
-typedef FrameHandler = void Function(Op op, Uint8List data);
-typedef CloseHandler = void Function();
-
-/// A single connected client session.
-///
-/// Handles framing over TCP — accumulating bytes into a buffer and
-/// dispatching complete [Op.frameLength]-byte frames to [onFrame].
-/// Calls [onClose] once when the client disconnects or an error occurs.
-final class Session with Releasable, BridgeLogger {
-  Session({
-    required RawSocket socket,
-    required this.onFrame,
-    required this.onClose,
-  }) : _socket = socket {
-    remoteAddress = '${socket.remoteAddress.address}:${socket.remotePort}';
-    socket.listen(
-      _onEvent,
-      onDone: release,
-      onError: _onError,
-      cancelOnError: false,
-    );
+/// The connected client: hands [onFrame] the frames it sends, and calls
+/// [onClose] once when it disconnects.
+final class Session {
+  Session(this._socket, {required this.onFrame, required this.onClose})
+    : address = '${_socket.remoteAddress.address}:${_socket.remotePort}' {
+    // Frames are small and latency-bound: don't let Nagle hold them.
+    _socket
+      ..setOption(.tcpNoDelay, true)
+      ..listen(_onEvent, onError: _onError, onDone: close);
   }
 
-  late final String remoteAddress;
-
+  final String address;
   final FrameHandler onFrame;
-  final CloseHandler onClose;
+  final void Function() onClose;
 
   final RawSocket _socket;
-  final List<int> _buffer = []; // growable buffer for incoming bytes
+  final FrameReader _reader = .new();
+  bool _closed = false;
 
-  /// Writes [frame] to the client. Returns false if the session is released.
-  bool send(Op op, List<int> frame) {
-    if (isReleased) return false;
-    _socket.write([op.byte, ...frame]);
-    return true;
+  void send(Op op, List<int> payload) {
+    if (!_closed) _socket.write(encodeFrame(op, payload));
   }
 
-  void _onError(Object error, StackTrace st) {
-    log.error('Session $remoteAddress error:', error, st);
-    release();
-  }
-
-  void _onEvent(RawSocketEvent event) {
-    switch (event) {
-      case .closed:
-        onClose();
-      case .read:
-        final chunk = _socket.read();
-        if (chunk case null || []) return;
-        _buffer.addAll(chunk);
-
-        while (_buffer.length >= Op.frameLength) {
-          final op = Op.parseClientFrame(_buffer[0]);
-          if (op == null) {
-            _buffer.removeRange(0, Op.frameLength);
-            continue;
-          }
-          final data = Uint8List.fromList(_buffer.sublist(1, Op.frameLength));
-          _buffer.removeRange(0, Op.frameLength);
-          onFrame(op, data);
-        }
-      case .write:
-    }
-  }
-
-  @override
-  void release() {
-    if (isReleased) return;
-    _buffer.clear();
-    super.release();
+  void close() {
+    if (_closed) return;
+    _closed = true;
+    _socket.close();
     onClose();
+  }
+
+  void _onEvent(RawSocketEvent event) => switch (event) {
+    .read => _onRead(_socket.read()),
+    .readClosed || .closed => close(),
+    _ => null,
+  };
+
+  void _onError(Object error, StackTrace stack) {
+    log.error('Session $address failed:', error, stack);
+    close();
+  }
+
+  /// Dispatches the frames received so far. Input reports are whole states,
+  /// so of consecutive ones only the last is dispatched.
+  void _onRead(Uint8List? bytes) {
+    if (bytes == null) return;
+    Uint8List? input;
+    for (final (op: int byte, :Uint8List payload) in _reader.add(bytes)) {
+      switch (Op.parseClientFrame(byte)) {
+        case .inputReport:
+          input = payload;
+        case final Op op:
+          if (input != null) onFrame(.inputReport, input);
+          input = null;
+          onFrame(op, payload);
+        case null:
+          log.warn('Unknown frame op $byte: skipped');
+      }
+    }
+    if (input != null) onFrame(.inputReport, input);
   }
 }

@@ -1,59 +1,72 @@
 # Droidshock 3
 
-Turn your rooted Android phone into a Sony DualShock 3 controller. Pair a Bluetooth
-gamepad to relay its inputs, or use the on-screen controls directly — inputs are
-forwarded as authentic DS3 HID reports over USB to a PS3 or PC.
-[Download the APK (arm64)](../../releases/latest).
+![](https://img.shields.io/badge/Android%20arm64-rooted-blue?style=flat-square) [![release]](https://github.com/GuillaumeMCK/droidshock3/releases/latest)
 
-> [!IMPORTANT]
-> Root access is required — ConfigFS and FunctionFS are kernel interfaces gated to root, and on
-> Android the daemon needs to reclaim the UDC from the system USB stack before the gadget
-> can bind.
+[release]: https://img.shields.io/github/v/release/GuillaumeMCK/droidshock3?style=flat-square
 
-<img src="showcase.jpg" />
+Use a rooted Android phone as a DualShock 3 controller on your PS3: play with
+the on-screen controls, or with a Bluetooth gamepad paired to the phone.
 
-## How it works
+<img src="./showcase.jpg" alt="Droidshock 3" />
 
-```
-Bluetooth gamepad  ──┐
-On-screen controls ──┤  droidshock3 (Flutter · Android)
-                     │        │
-                     │        │  TCP · loopback
-                     │        ▼
-                     │   bridge (daemon)
-                     │        │  FunctionFS / USB Gadget
-                     │        ▼
-                     │   ffsds3 (Dart library)
-                     │        │  usb_gadget (Dart library)
-                     │        │  ConfigFS / FunctionFS
-                     │        ▼
-                     │   Linux USB stack
-                     │        │  USB HID
-                     │        ▼
-                     └──► Host (PS3 / PC)
-```
+## Requirements
 
-- **[`droidshock3`](droidshock3/README.md)** — Flutter Android app. Provides an
-  on-screen DualShock 3 layout, Bluetooth gamepad pass-through with remappable inputs,
-  and player LED feedback from the PS3's output reports.
-- **[`bridge`](bridge/README.md)** — on-device TCP daemon. Owns the full gadget
-  lifecycle: registers the DS3 USB device, binds it to the UDC, and streams HID reports
-  in both directions between the app and the USB host.
-- **[`ffsds3`](ffsds3/README.md)** — Dart library. Handles the low-level DualShock 3
-  USB emulation over FunctionFS, including input/output reports and EEPROM.
+- An arm64 Android phone, rooted with [Magisk](https://github.com/topjohnwu/Magisk),
+  [KernelSU](https://kernelsu.org) or [APatch](https://github.com/bmax121/APatch).
+- A kernel with USB gadget support (configfs and FunctionFS). Most have it: see
+  [Troubleshooting](#troubleshooting) to check.
+- A USB data cable from the phone to the PS3.
 
-## Dev-board usage
+## Get started
 
-If you have a dev-board with a UDC port you can use the `ffsds3` CLI directly.
-Most boards require external power — the PS3 only supplies 100 mA before enumeration completes
-(per the USB spec), which may not be enough to boot.
+1. Download `droidshock3-…-arm64-v8a.apk` from the
+   [latest release](https://github.com/GuillaumeMCK/droidshock3/releases/latest)
+   and install it.
+2. Open Droidshock 3, and allow it root access: in the prompt if there is one,
+   or in your root manager.
+3. Plug the phone into the PS3.
+4. Press **PS** on the screen: the PS3 gives the controller a player number,
+   which the LEDs at the top show.
+
+While the app runs, the phone's USB port is the controller: USB debugging and
+file transfer come back when you close it.
+
+## Controls
+
+- **On-screen:** every DualShock 3 button, and both analog sticks: hold a
+  stick to move it.
+- **Bluetooth gamepad:** pair it in Android's Bluetooth settings, and the app
+  picks it up; with more than one, it asks which to use. **Remap Inputs** swaps
+  any two buttons. The PS3's rumble reaches the gamepad if it supports
+  vibration over Bluetooth.
+- **Motion:** the phone's motion sensors act as the controller's (Sixaxis).
+  Turn them on or off with the rotation button.
+- **Battery saver:** the leaf button turns the screen black. Double-tap to
+  come back.
+
+## Troubleshooting
+
+**"Out of memory" when the app starts:** it isn't about memory: the kernel
+refused a second USB gadget next to Android's own, which is common with
+versions 4.14 and 4.19. Newer versions of the app use Android's gadget instead:
+update it, and if it still fails, please [report it](#reporting-bugs).
+
+**Nothing happens on the PS3:** check the cable carries data, and press **PS**
+on the screen.
+
+**Does my phone have USB gadget support?** In a terminal app or `adb shell`:
 
 ```bash
-dart compile exe bin/ffsds3.dart --target-os=linux --target-arch=arm64 -o ffsds3
-sudo ./ffsds3
+ls /sys/class/udc                                   # should list a controller
+zcat /proc/config.gz | grep -E 'CONFIG_USB_CONFIGFS(_F_FS)?='  # both =y
 ```
 
-## Contributing
+`/proc/config.gz` isn't on every phone: if it's missing, try the app.
 
-Contributions are welcome! Please fork the repository and submit a pull request.
-Follow the existing code style.
+## Reporting bugs
+
+Open a [GitHub issue](https://github.com/GuillaumeMCK/droidshock3/issues/new/choose)
+with the app's log: double-tap the USB icon at the bottom of the main screen,
+then tap the copy button.
+
+Developers: see [CONTRIBUTING.md](CONTRIBUTING.md).

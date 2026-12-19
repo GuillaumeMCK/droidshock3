@@ -2,138 +2,128 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:bridge_protocol/bridge_protocol.dart';
 import 'package:ffsds3/ffsds3.dart';
-import 'package:using/using.dart';
 
+import 'android_usb.dart';
 import 'logger.dart';
 import 'session.dart';
 
-/// Single-client TCP bridge between a DualShock 3 USB gadget and a Flutter client.
-final class Ds3Bridge with Releasable, BridgeLogger {
-  Ds3Bridge._(
-    this._server,
-    this._gadget,
-    this._ds3, {
-    int? clientPid,
-    String? usbConfigBak,
-  }) : _usbConfigBak = usbConfigBak {
-    _server.listen(_onIncoming, onDone: release, cancelOnError: false);
+/// The error of kernels that refuse a second gadget, though they have memory.
+const _enomem = 12;
+
+/// How often the bridge checks whether the client process is still alive.
+const _clientCheckInterval = Duration(seconds: 1);
+
+/// Bridges the DualShock 3 USB gadget and one client on a loopback TCP port:
+/// the client's input reports go to the host, the host's output reports to
+/// the client.
+final class Ds3Bridge {
+  Ds3Bridge._(this._server, this._gadget, this._ds3) {
+    _server.listen(_onConnection, onDone: close);
     _ds3.onOutputReport = (_) => _sendOutputReport();
-    if (clientPid != null) _watchPid(clientPid);
   }
 
-  static Future<Ds3Bridge> start({int? clientPid, String? usbConfigBak}) async {
-    final (gadget, ds3) = createDualshock3();
+  /// Binds the gadget to the USB controller and listens on a loopback port.
+  /// It closes itself on the client's shutdown frame, or once [clientPid]
+  /// exits, if given.
+  ///
+  /// If the kernel refuses another gadget, it uses the one of [android],
+  /// which must have been taken.
+  static Future<Ds3Bridge> start({
+    required AndroidUsb android,
+    int? clientPid,
+  }) async {
+    var (Gadget gadget, Dualshock3 ds3) = createDualshock3();
     RawServerSocket? server;
     try {
       server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-      await gadget.bind();
-      return Ds3Bridge._(
-        server,
-        gadget,
-        ds3,
-        clientPid: clientPid,
-        usbConfigBak: usbConfigBak,
-      );
+      try {
+        await gadget.bind();
+      } on GadgetException catch (err) {
+        if (err.osError != _enomem) rethrow;
+        log.warn('The kernel refuses another gadget');
+        (gadget, ds3) = createDualshock3(); // Its functions are used once.
+        await android.lendGadget(gadget);
+      }
     } catch (_) {
       await server?.close();
       await gadget.remove();
       rethrow;
     }
+    final Ds3Bridge bridge = ._(server, gadget, ds3);
+    if (clientPid != null) bridge._watchClient(clientPid);
+    return bridge;
   }
 
+  final RawServerSocket _server;
   final Gadget _gadget;
   final Dualshock3 _ds3;
-  final RawServerSocket _server;
-  final Completer<void> _released = .new();
 
   Session? _session;
-  String? _usbConfigBak;
-  Timer? _watchdogTimer;
+  Timer? _clientWatchdog;
+  Future<void>? _closing;
+  final Completer<void> _done = .new();
 
   int get port => _server.port;
 
-  Future<void> get released => _released.future;
+  /// Closes the client, the server, then removes the gadget. Every call
+  /// returns the same future, which completes once the gadget is removed.
+  Future<void> close() => _closing ??= _close();
 
-  Future<void> _onIncoming(RawSocket socket) async {
-    if (_session != null) {
+  Future<void> _close() async {
+    _clientWatchdog?.cancel();
+    _ds3.onOutputReport = null;
+    _session?.close();
+    await _server.close();
+    await _gadget.remove();
+    _done.complete();
+  }
+
+  /// Completes once closed, whoever closed it.
+  Future<void> get done => _done.future;
+
+  void _onConnection(RawSocket socket) {
+    if (_session case final Session session) {
       log.warn(
-        'Rejected connection from ${socket.remoteAddress} - already have a client',
+        'Rejected ${socket.remoteAddress.address}: '
+        '${session.address} is connected',
       );
       socket.close();
       return;
     }
-    log.info('Client connected: ${socket.remoteAddress.address}');
-    _session = .new(
-      socket: socket,
+    final Session session = _session = Session(
+      socket,
       onFrame: _onFrame,
       onClose: _onSessionClosed,
     );
+    log.info('Client connected: ${session.address}');
     _sendOutputReport(); // The host's last one, LEDs included.
   }
 
-  /// Forwards the host's output report as it arrives, rumble included.
-  void _sendOutputReport() {
-    final session = _session;
-    if (session == null || session.isReleased) return;
-    session.send(Op.outputReport, _ds3.output.bytes);
-  }
-
-  void _onFrame(Op op, Uint8List frame) {
-    switch (op) {
-      case Op.inputReport:
-        _ds3.input.update(frame);
-      case Op.shutdown:
-        release();
-      default:
-        throw UnimplementedError();
-    }
-  }
-
   void _onSessionClosed() {
-    log.info('Client disconnected: ${_session?.remoteAddress}');
-    _session?.release();
+    log.info('Client disconnected: ${_session?.address}');
     _session = null;
   }
 
-  void _watchPid(int pid) {
-    log.info('Watching client PID $pid');
-    _watchdogTimer = .periodic(kPidPollInterval, (_) async {
-      if (!Directory('/proc/$pid').existsSync()) {
-        await release();
-      }
-    });
-  }
-
-  Future<void> _restoreUsbConfig() async {
-    if (_usbConfigBak == null) return;
-    try {
-      await Process.run('sh', [
-        '-c',
-        'setprop sys.usb.config "$_usbConfigBak"',
-      ]);
-    } on Object catch (err, st) {
-      log.error('Failed to restore USB config:', err, st);
+  void _onFrame(Op op, Uint8List payload) {
+    switch (op) {
+      case .inputReport:
+        _ds3.input.update(payload);
+      case .shutdown:
+        unawaited(close());
+      case .outputReport:
+        log.warn('Unexpected output report from the client');
     }
   }
 
-  @override
-  Future<void> release() async {
-    if (isReleased) return;
-    super.release();
+  /// Forwards the host's output report, rumble included, as it arrives.
+  void _sendOutputReport() => _session?.send(.outputReport, _ds3.output.bytes);
 
-    _watchdogTimer?.cancel();
-    _watchdogTimer = null;
-
-    _ds3.onOutputReport = null;
-
-    _session?.release();
-    _session = null;
-
-    await _server.close();
-    await _gadget.remove();
-
-    await _restoreUsbConfig();
-    _released.complete();
+  void _watchClient(int pid) {
+    log.info('Watching client PID $pid');
+    _clientWatchdog = .periodic(_clientCheckInterval, (_) {
+      if (!Directory('/proc/$pid').existsSync()) unawaited(close());
+    });
   }
 }

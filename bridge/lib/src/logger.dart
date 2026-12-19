@@ -1,5 +1,3 @@
-import 'package:ffsds3/ffsds3.dart';
+import 'package:utils/utils.dart';
 
-mixin BridgeLogger implements ILogger {
-  Logger get log => Logger('Bridge');
-}
+const Logger log = Logger('Bridge');
