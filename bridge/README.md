@@ -45,11 +45,12 @@ The app only installs and starts it. On startup the bridge, logging each step:
    configfs/FunctionFS, USB controllers, gadgets, USB properties) for bug reports.
 2. Stops a bridge left running by a previous start: SIGTERM, then SIGKILL.
 3. Writes usb_gadget's native library, and mounts configfs if Android hasn't.
-4. Takes USB from Android: backs up `sys.usb.config` (or, if it's `none`,
-   `persist.sys.usb.config`, with adb if USB debugging is on), sets it to `none`, and waits for `sys.usb.state` to follow. If Android's gadget still holds the USB
-   controller, which a USB gadget HAL can cause, unbinds it.
+4. Repairs what a bridge that was killed left, then takes USB from Android: sets
+   `sys.usb.config` to `none`, waits for `sys.usb.state` to follow, and unbinds Android's
+   gadget if it still holds the USB controller, which a USB gadget HAL can cause.
 5. Registers the DualShock 3 USB gadget, binds it to the default UDC, and listens on
-   `127.0.0.1` at an ephemeral port.
+   `127.0.0.1` at an ephemeral port. If the kernel refuses another gadget (`ENOMEM`), it
+   borrows Android's: see [below](#borrowing-androids-gadget).
 6. Writes `<pid>:<port>` to the process file so the app can find the port.
 
 ## CLI flags
@@ -71,6 +72,17 @@ A client disconnecting doesn't shut it down: another can connect.
 
 On shutdown, in order: the watchdog is cancelled, the session is closed, the TCP server
 is closed, the USB gadget is removed, USB is given back to Android, and the process file
-is deleted. USB goes back through `sys.usb.config`; if that leaves it without a gadget,
-Android's is bound again, and failing that, `svc usb setFunctions` has Android rebuild
-it. A fatal error releases it the same way before exiting.
+is deleted. A fatal error releases it the same way before exiting.
+
+USB goes back with the `sys.usb.config` Android was using (or, if it was `none`,
+`persist.sys.usb.config`), with adb if USB debugging is on. If that leaves USB without a
+gadget, Android's is bound again; failing that, `svc usb setFunctions` has Android rebuild
+it.
+
+## Borrowing Android's gadget
+
+Android's 4.14 and 4.19 kernels can refuse a second gadget. The bridge then uses Android's,
+and restores it on shutdown. Meanwhile `sys.usb.configfs` gets a value that Android's init
+scripts don't know, so that they leave the gadget alone. If the bridge is killed, the next
+one restores both: the gadget's state is kept in
+`/data/local/tmp/ds3_bridge/gadget-<boot id>`.

@@ -71,6 +71,7 @@ Future<void> _run(List<String> args, Future<void> failed) async {
   try {
     await android.take();
     final Ds3Bridge bridge = await Ds3Bridge.start(
+      android: android,
       clientPid: int.tryParse(options['--client-pid'] ?? ''),
     );
     try {

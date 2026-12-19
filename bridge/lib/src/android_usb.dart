@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:bridge_protocol/bridge_protocol.dart';
 import 'package:ffsds3/ffsds3.dart';
 import 'package:utils/utils.dart';
 
@@ -18,6 +21,12 @@ final class AndroidUsb {
   /// repaired.
   static Future<AndroidUsb> read() async {
     await _attempt('remove the previous gadget', removeLeftoverDualshock3);
+    await _attempt('restore its gadget', () async {
+      if (await Gadget.restoreBorrowed(_backupPath())) {
+        log.warn('Restored the gadget a previous bridge had borrowed');
+      }
+    });
+    await _attempt('resume its init scripts', _resume);
     return ._(
       usbConfigToRestore(
         current: await getprop('sys.usb.config'),
@@ -46,9 +55,19 @@ final class AndroidUsb {
     log.info('Took USB from Android');
   }
 
+  /// Binds [gadget] in place of Android's, for kernels that refuse another.
+  /// Removing it gives Android's back; [giveBack] must still follow.
+  Future<void> lendGadget(Gadget gadget) async {
+    final String name = _gadgets.firstOrNull?.path.split('/').last ?? 'g1';
+    log.info('Borrowing the gadget $name from Android');
+    await _pause();
+    await gadget.borrow(name, backup: _backupPath());
+  }
+
   /// Gives USB back. Each way is tried only if the ones before left USB
   /// without a gadget, whether they failed or had no effect.
   Future<void> giveBack() async {
+    await _attempt('resume its init scripts', _resume);
     await _attempt('restore sys.usb.config', () async {
       // Through none, as Android does: that clears the functions of the
       // config it may have set meanwhile, thinking USB was unplugged.
@@ -103,6 +122,15 @@ final class AndroidUsb {
     }
   }
 
+  /// Where the state of Android's gadget is kept while it's borrowed. Its
+  /// name changes at each boot, which creates that gadget anew.
+  static String _backupPath() {
+    final String boot = File('/proc/sys/kernel/random/boot_id')
+        .readAsStringSync()
+        .trim();
+    return '$kBridgeDir/gadget-$boot';
+  }
+
   static List<BoundGadget> _boundGadgets() => boundGadgets(configfsPath());
 
   /// Sets `sys.usb.config`, and waits for Android to apply it, which it does
@@ -118,6 +146,30 @@ final class AndroidUsb {
       interval: const Duration(milliseconds: 100),
     );
   }
+
+  /// Added to `sys.usb.configfs`, an integer, to pause the init scripts.
+  static const _pausedOffset = 1000;
+
+  /// Stops the init scripts from changing Android's gadget. They do for a
+  /// given `sys.usb.configfs` only, so that gets a value they don't know,
+  /// which keeps the original: a bridge that is killed leaves it.
+  static Future<void> _pause() async {
+    final int? configfs = await _configfsProperty();
+    if (configfs == null || configfs >= _pausedOffset) return;
+    await setprop('sys.usb.configfs', '${configfs + _pausedOffset}');
+  }
+
+  static Future<void> _resume() async {
+    final int? configfs = await _configfsProperty();
+    if (configfs == null || configfs < _pausedOffset) return;
+    // First: resuming applies sys.usb.config, which Android may have changed.
+    await setprop('sys.usb.config', 'none');
+    await setprop('sys.usb.configfs', '${configfs - _pausedOffset}');
+  }
+
+  /// Null on phones whose init scripts don't manage USB.
+  static Future<int?> _configfsProperty() async =>
+      int.tryParse(await getprop('sys.usb.configfs'));
 
   /// Whether USB debugging is on in Android's settings.
   static Future<bool> _adbEnabled() async {

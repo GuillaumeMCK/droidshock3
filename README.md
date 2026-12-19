@@ -46,10 +46,10 @@ file transfer come back when you close it.
 
 ## Troubleshooting
 
-**"Out of memory" when the app starts:** some kernels allow only one extra USB
-gadget per boot. Restart the phone and open the app. If it still fails right
-after a restart, your kernel isn't supported yet: please
-[report it](#reporting-bugs).
+**"Out of memory" when the app starts:** it isn't about memory: the kernel
+refused a second USB gadget next to Android's own, which is common with
+versions 4.14 and 4.19. Newer versions of the app use Android's gadget instead:
+update it, and if it still fails, please [report it](#reporting-bugs).
 
 **Nothing happens on the PS3:** check the cable carries data, and press **PS**
 on the screen.

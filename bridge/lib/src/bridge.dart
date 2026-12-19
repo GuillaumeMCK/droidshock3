@@ -5,8 +5,12 @@ import 'dart:typed_data';
 import 'package:bridge_protocol/bridge_protocol.dart';
 import 'package:ffsds3/ffsds3.dart';
 
+import 'android_usb.dart';
 import 'logger.dart';
 import 'session.dart';
+
+/// The error of kernels that refuse a second gadget, though they have memory.
+const _enomem = 12;
 
 /// How often the bridge checks whether the client process is still alive.
 const _clientCheckInterval = Duration(seconds: 1);
@@ -23,12 +27,25 @@ final class Ds3Bridge {
   /// Binds the gadget to the USB controller and listens on a loopback port.
   /// It closes itself on the client's shutdown frame, or once [clientPid]
   /// exits, if given.
-  static Future<Ds3Bridge> start({int? clientPid}) async {
-    final (Gadget gadget, Dualshock3 ds3) = createDualshock3();
+  ///
+  /// If the kernel refuses another gadget, it uses the one of [android],
+  /// which must have been taken.
+  static Future<Ds3Bridge> start({
+    required AndroidUsb android,
+    int? clientPid,
+  }) async {
+    var (Gadget gadget, Dualshock3 ds3) = createDualshock3();
     RawServerSocket? server;
     try {
       server = await RawServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-      await gadget.bind();
+      try {
+        await gadget.bind();
+      } on GadgetException catch (err) {
+        if (err.osError != _enomem) rethrow;
+        log.warn('The kernel refuses another gadget');
+        (gadget, ds3) = createDualshock3(); // Its functions are used once.
+        await android.lendGadget(gadget);
+      }
     } catch (_) {
       await server?.close();
       await gadget.remove();
