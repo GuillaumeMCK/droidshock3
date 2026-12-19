@@ -9,7 +9,12 @@ import 'root.dart';
 ///
 /// Only installs and starts it: the bridge does the rest itself, logged. Its
 /// process file and log are in [tempDir], where the app can read them.
-final class BridgeProcess(final String tempDir) {
+final class BridgeProcess(
+  final String tempDir, {
+
+  /// Runs a script as root: [su], but for tests.
+  final Future<String> Function(String script) runAsRoot = su,
+}) {
   /// How long the bridge may take to start listening: it may first stop a
   /// previous one, and wait for Android to free USB.
   static const startTimeout = Duration(seconds: 15);
@@ -27,7 +32,7 @@ final class BridgeProcess(final String tempDir) {
     final String upload = '$tempDir/bridge';
     await File(upload).writeAsBytes(executable);
     final String? previous = _read(_processPath);
-    await su(
+    await runAsRoot(
       'mkdir -p $kBridgeDir && mv -f $upload $_executable && '
       'chmod 0755 $_executable && '
       '{ nohup $_executable --process-path $_processPath '
@@ -71,9 +76,9 @@ final class BridgeProcess(final String tempDir) {
         'grep -q $kBridgeDir /proc/$pid/cmdline 2>/dev/null && '
         '$command || true';
 
-    await su(ifBridge('kill -TERM $pid'));
+    await runAsRoot(ifBridge('kill -TERM $pid'));
     if (await _exited()) return;
-    await su('${ifBridge('kill -KILL $pid')}; rm -f $_processPath');
+    await runAsRoot('${ifBridge('kill -KILL $pid')}; rm -f $_processPath');
   }
 
   /// Whether the bridge deletes its process file, which it does last,
