@@ -4,8 +4,10 @@
 // doesn't target Android yet (dart-lang/sdk#62327).
 //
 // Usage: ANDROID_NDK_HOME=<ndk> \
-//        DART_ANDROID_BUILD=<sdk>/xcodebuild/ReleaseAndroidARM64 \
+//        DART_ANDROID_BUILD=<sdk>/out/ReleaseAndroidARM64 \
 //          dart scripts/build_bridge.dart
+//
+// On macOS, the SDK's build is in xcodebuild/ rather than out/.
 //
 // LOG_LEVEL sets the lowest level the bridge logs: 0 debug, 1 info
 // (default), 3 warning, 4 error.
@@ -64,12 +66,7 @@ Future<void> _buildBridge(String android) async {
   final sdk = File(Platform.resolvedExecutable).parent.parent.path;
 
   // Embeds the library in the bridge.
-  await _run('dart', [
-    'run',
-    'build_runner',
-    'build',
-    '--delete-conflicting-outputs',
-  ], dir: '$_root/bridge');
+  await _run('dart', ['run', 'build_runner', 'build'], dir: '$_root/bridge');
 
   // Where usb_gadget finds its library on the device: what `dart build`
   // would write.
@@ -99,7 +96,7 @@ Future<void> _buildBridge(String android) async {
     '--output=$_out/bridge.dill',
     '$_root/bridge/bin/bridge.dart',
   ]);
-  await _run('$android/clang_arm64/gen_snapshot_product', [
+  await _run(_genSnapshot(android), [
     '--snapshot-kind=app-aot-elf',
     '--elf=$_out/bridge.aot',
     '$_out/bridge.dill',
@@ -121,6 +118,20 @@ Future<void> _buildBridge(String android) async {
           ..add([0xdc, 0xdc, 0xf6, 0xf6, 0, 0, 0, 0]))
         .takeBytes(),
   );
+}
+
+/// The compiler from the Dart SDK build in [android]: it runs on the machine
+/// that built it, whose architecture names its directory.
+String _genSnapshot(String android) {
+  final paths = [
+    for (final host in ['clang_x64', 'clang_arm64'])
+      '$android/$host/gen_snapshot_product',
+  ];
+  for (final path in paths) {
+    if (File(path).existsSync()) return path;
+  }
+  stderr.writeln('No gen_snapshot_product: looked for ${paths.join(', ')}');
+  exit(1);
 }
 
 String _env(String name) {

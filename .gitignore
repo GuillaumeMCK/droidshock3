@@ -5,5 +5,5 @@
 *.keystore
 key.properties
 
-# tool/build_bridge.sh output.
+# scripts/build_bridge.dart output.
 /build/

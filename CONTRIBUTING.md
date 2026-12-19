@@ -54,7 +54,9 @@ target, and the Android NDK.
 The bridge runs on Android, which `dart build` doesn't target yet
 ([dart-lang/sdk#62327](https://github.com/dart-lang/sdk/issues/62327)), so it's
 built from a Dart SDK built for Android, at the same version as yours. Once, in
-a [Dart SDK checkout](https://github.com/dart-lang/sdk/wiki/Building):
+a [Dart SDK checkout](https://github.com/dart-lang/sdk/wiki/Building) whose
+`.gclient` has `target_os = ["android"]` and, in `custom_vars`,
+`"download_android_deps": True`:
 
 ```bash
 tools/build.py --mode=release --arch=arm64 --os=android create_sdk
@@ -64,12 +66,14 @@ Then, here:
 
 ```bash
 ANDROID_NDK_HOME=<ndk> \
-DART_ANDROID_BUILD=<sdk>/xcodebuild/ReleaseAndroidARM64 \
+DART_ANDROID_BUILD=<sdk>/out/ReleaseAndroidARM64 \
   dart scripts/build_bridge.dart
 cd app
 flutter build apk --release --target-platform=android-arm64
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
+
+On macOS, the SDK's build is in `xcodebuild/` rather than `out/`.
 
 `build_bridge.dart` writes `app/assets/bridge`: commit it with the bridge
 changes. `LOG_LEVEL=0` makes the bridge log every report.
