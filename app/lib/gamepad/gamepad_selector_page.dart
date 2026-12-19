@@ -35,12 +35,13 @@ class GamepadSelectorPage extends HookWidget {
               for (final gamepad in gamepads)
                 ShadButton.secondary(
                   size: .lg,
+                  expands: true,
                   onPressed: () {
                     cubit.select(gamepad);
                     context.router.back();
                   },
                   leading: ShadBadge(child: Text(gamepad.id)),
-                  child: Text(gamepad.name),
+                  child: Text(gamepad.name, overflow: .ellipsis),
                 ),
             ],
           ),
