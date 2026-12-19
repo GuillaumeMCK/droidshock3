@@ -1,7 +1,8 @@
 # Contributing
 
 Contributions are welcome: fork the repository and open a pull request.
-Keep to the existing code style; `flutter analyze` and `dart format` must pass.
+Keep to the existing code style; `flutter analyze`, `dart format` and the tests
+(`flutter test` in `app/`, `dart test` in the packages that have some) must pass.
 
 ## How it works
 

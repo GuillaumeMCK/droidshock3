@@ -72,10 +72,10 @@ jobs:
           flutter config --no-analytics --no-cli-animations > /dev/null
           flutter pub get
 
-      # Routes, injection and assets are generated, not committed.
+      # Routes are generated, not committed.
       - name: Generate code
         working-directory: app
-        run: dart run build_runner build --delete-conflicting-outputs
+        run: dart run build_runner build
 
       # The bridge embeds usb_gadget's Rust library, which
       # scripts/build_bridge.dart builds; an empty one is enough to analyze it.
@@ -83,13 +83,20 @@ jobs:
         working-directory: bridge
         run: |
           mkdir -p assets && touch assets/libusb_gadget_native.so
-          dart run build_runner build --delete-conflicting-outputs
+          dart run build_runner build
 
       - name: Check formatting
-        run: dart format --output=none --set-exit-if-changed app/lib bridge packages scripts
+        run: dart format --output=none --set-exit-if-changed app/lib app/test bridge packages scripts
 
       - name: Analyze
         run: flutter analyze
+
+      - name: Test
+        run: |
+          for package in bridge_client bridge_protocol ds3; do
+            (cd "packages/$package" && dart test)
+          done
+          (cd app && flutter test --no-pub)
 
       # Read by android/app/build.gradle.kts.
       - name: Set up signing
