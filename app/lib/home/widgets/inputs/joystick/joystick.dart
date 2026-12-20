@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:lucide_icons_flutter/lucide_icons_200.dart';
 
 import '/common/common.dart';
+import '/common/widgets/utils/paint_transform.dart';
 import 'joystick_hook.dart';
 
 final class Joystick extends HookWidget {
@@ -33,6 +34,7 @@ final class Joystick extends HookWidget {
       onPressed: onPressed,
     );
 
+    final isCentered = useListenableSelector(xy, () => xy.value == Offset.zero);
     final baseRadius = size / 2;
 
     return RawGestureDetector(
@@ -53,7 +55,7 @@ final class Joystick extends HookWidget {
         fit: .expand,
         clipBehavior: .none,
         children: [
-          if (xy == Offset.zero)
+          if (isCentered)
             Center(
               child: _Knob(knobSize: knobSize, isPressed: isPressed),
             ),
@@ -64,12 +66,17 @@ final class Joystick extends HookWidget {
               child: _Circle(size: baseRadius),
             ),
             Positioned(
-              top: origin.dy + xy.dy - knobSize / 2,
-              left: origin.dx + xy.dx - knobSize / 2,
-              child: SizedBox.square(
-                dimension: knobSize,
-                child: Center(
-                  child: _Knob(knobSize: knobSize, isPressed: isPressed),
+              top: origin.dy - knobSize / 2,
+              left: origin.dx - knobSize / 2,
+              child: PaintTransform(
+                listenable: xy,
+                transform: () =>
+                    .translationValues(xy.value.dx, xy.value.dy, 0),
+                child: SizedBox.square(
+                  dimension: knobSize,
+                  child: Center(
+                    child: _Knob(knobSize: knobSize, isPressed: isPressed),
+                  ),
                 ),
               ),
             ),

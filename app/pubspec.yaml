@@ -31,6 +31,7 @@ dependencies:
   screen_brightness: ^2.1.11
   lucide_icons_flutter: ^4.0.3
   provider: ^6.1.5+1
+  hydrated_bloc: ^11.0.2
 
 dev_dependencies:
   auto_route_generator: ^10.6.0
