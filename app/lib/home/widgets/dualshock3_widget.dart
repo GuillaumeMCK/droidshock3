@@ -36,9 +36,12 @@ class RightPad extends StatelessWidget {
               .r3,
               value.toDs3Pressure,
             ),
-            onPositionChanged: (value) => context.read<BridgeCubit>()
-              ..setRightStick((x: value.dx.toDs3Stick, y: value.dy.toDs3Stick))
-              ..emitReport(),
+            onPositionChanged: (value) {
+              final (x, y) = (value.dx, value.dy).toDs3Range;
+              context.read<BridgeCubit>()
+                ..setRightStick((x: x.toDs3Stick, y: y.toDs3Stick))
+                ..emitReport();
+            },
           ),
         ),
         SizedBox.square(
@@ -113,9 +116,12 @@ class LeftPad extends StatelessWidget {
               .l3,
               value.toDs3Pressure,
             ),
-            onPositionChanged: (value) => context.read<BridgeCubit>()
-              ..setLeftStick((x: value.dx.toDs3Stick, y: value.dy.toDs3Stick))
-              ..emitReport(),
+            onPositionChanged: (value) {
+              final (x, y) = (value.dx, value.dy).toDs3Range;
+              context.read<BridgeCubit>()
+                ..setLeftStick((x: x.toDs3Stick, y: y.toDs3Stick))
+                ..emitReport();
+            },
           ),
         ),
         SizedBox.square(

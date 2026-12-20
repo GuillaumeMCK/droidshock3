@@ -1,4 +1,5 @@
 import '/common/common.dart';
+import '/home/conversion.dart';
 import '../gamepad_settings.dart';
 import '../gamepad_state.dart';
 
@@ -78,7 +79,7 @@ class _StickPainter extends CustomPainter {
       )
       ..drawCircle(center, radius, line..color = colors.border);
 
-    final (x, y) = settings.apply(position.dx, position.dy);
+    final (x, y) = settings.apply(position.dx, position.dy).toDs3Range;
     canvas
       ..drawCircle(at(x, y), dot, fill..color = colors.primary)
       ..drawCircle(

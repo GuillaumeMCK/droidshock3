@@ -36,6 +36,18 @@ extension Ds3Conversion on double {
   int get toDs3Stick => ((this + 1) / 2 * 255).round().clamp(0, 255);
 }
 
+extension Ds3StickConversion on (double, double) {
+  /// A DS3's sticks reach nearly a square: in the corners, both axes are at
+  /// their end. Most gamepads only reach a circle, .7 on each axis.
+  (double, double) get toDs3Range {
+    final (x, y) = this;
+    final longest = max(x.abs(), y.abs());
+    if (longest == 0) return this;
+    final scale = min(1, sqrt(x * x + y * y)) / longest;
+    return (x * scale, y * scale);
+  }
+}
+
 extension Ds3ButtonConversion on bool {
   /// Pressed → full pressure (255), released → 0.
   int get toDs3Pressure => this ? 255 : 0;
