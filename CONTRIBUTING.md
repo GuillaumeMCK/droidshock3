@@ -53,7 +53,7 @@ Requirements: Flutter (see `FLUTTER_VERSION` in
 target, and the Android NDK.
 
 The bridge runs on Android, which `dart build` doesn't target yet
-([dart-lang/sdk#62327](https://github.com/dart-lang/sdk/issues/62327)), so it's
+([dart-lang/sdk#28617](https://github.com/dart-lang/sdk/issues/28617)), so it's
 built from a Dart SDK built for Android, at the same version as yours. Once, in
 a [Dart SDK checkout](https://github.com/dart-lang/sdk/wiki/Building) whose
 `.gclient` has `target_os = ["android"]` and, in `custom_vars`,
