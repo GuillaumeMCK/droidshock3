@@ -82,8 +82,8 @@ final class _SelectedGamepad extends HookWidget {
                 child: ShadButton.outline(
                   size: .sm,
                   expands: true,
-                  child: Text('Remap Inputs', textAlign: .center),
-                  onPressed: () => context.navToGamepadRemap(),
+                  child: Text('Gamepad Settings', textAlign: .center),
+                  onPressed: () => context.navToGamepadSettings(),
                 ),
               ),
             ],

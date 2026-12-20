@@ -66,8 +66,8 @@ class AppRouter extends RootStackRouter with Loggable {
           type: _bottomSheetTransition,
         ),
         AutoRoute(
-          path: 'remap-gamepad',
-          page: GamepadRemapRoute.page,
+          path: 'gamepad-settings',
+          page: GamepadSettingsRoute.page,
           type: _bottomSheetTransition,
         ),
         AutoRoute(path: 'battery-saver', page: BatterySaverRoute.page),
@@ -85,5 +85,5 @@ extension RoutingExtension on BuildContext {
 
   void navToGamepadSelector() => router.navigate(const GamepadSelectorRoute());
 
-  void navToGamepadRemap() => router.navigate(const GamepadRemapRoute());
+  void navToGamepadSettings() => router.navigate(const GamepadSettingsRoute());
 }

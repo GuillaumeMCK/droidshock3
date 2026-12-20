@@ -1,11 +1,14 @@
 import 'package:droidshock3/bridge/bridge_cubit.dart';
 import 'package:droidshock3/common/common.dart';
+import 'package:droidshock3/gamepad/gamepad_profiles_cubit.dart';
 import 'package:droidshock3/gamepad/gamepads_cubit.dart';
 import 'package:droidshock3/home/home_cubit.dart';
 import 'package:ds3/ds3.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamepads/gamepads.dart';
+
+import 'memory_storage.dart';
 
 /// Keeps the report the bridge would get.
 class _FakeBridgeCubit extends Fake implements BridgeCubit {
@@ -29,7 +32,8 @@ class _FakeBridgeCubit extends Fake implements BridgeCubit {
 class _FakeGamepadsCubit extends Cubit<GamepadsState>
     with Loggable
     implements GamepadsCubit {
-  _FakeGamepadsCubit() : super(GamepadsState());
+  _FakeGamepadsCubit(GamepadProfilesCubit profiles)
+    : super(GamepadsState(profiles));
 
   void plug(List<GamepadController> gamepads) {
     final next = state.clone..update(gamepads);
@@ -60,6 +64,7 @@ void main() {
   const sensors = 'dev.fluttercommunity.plus/sensors';
 
   late _FakeBridgeCubit bridge;
+  late GamepadProfilesCubit profiles;
   late _FakeGamepadsCubit gamepads;
   late HomeCubit home;
 
@@ -75,13 +80,15 @@ void main() {
       );
     }
     bridge = .new();
-    gamepads = .new();
+    profiles = .new(storage: MemoryStorage());
+    gamepads = .new(profiles);
     home = HomeCubit(bridge: bridge, gamepads: gamepads);
   });
 
   tearDown(() async {
     await home.close();
     await gamepads.close();
+    await profiles.close();
   });
 
   Future<void> event(String type, String key, double value) async {
@@ -108,6 +115,43 @@ void main() {
     await event('analog', 'AXIS_Y', 1);
     expect(bridge.report.isPressed(.cross), isTrue);
     expect(bridge.report.bytes[6], 0);
+  });
+
+  test("applies the gamepad's settings, to both axes of a stick", () async {
+    gamepads.plug([_FakeGamepad('1')]);
+    gamepads.state.selected!.profile = const .new(
+      leftStick: .new(deadZone: .2, invertX: true),
+      triggers: .new(deadZone: .3),
+    );
+    await pumpEventQueue();
+    await event('analog', 'AXIS_X', .15);
+    await event('analog', 'AXIS_Y', .1);
+    expect(bridge.report.bytes, InputReport().bytes);
+
+    await event('analog', 'AXIS_Y', .15);
+    expect(bridge.report.bytes[5], lessThan(128));
+    expect(bridge.report.bytes[6], lessThan(128));
+
+    await event('analog', 'AXIS_X', 1);
+    await event('analog', 'AXIS_Y', 0);
+    expect(bridge.report.bytes.sublist(5, 7), [0, 128]);
+
+    await event('analog', 'AXIS_LTRIGGER', .25);
+    expect(bridge.report.isPressed(.l2), isFalse);
+    await event('analog', 'AXIS_LTRIGGER', 1);
+    expect(bridge.report.isPressed(.l2), isTrue);
+  });
+
+  test("a trigger's button doesn't override its pressure", () async {
+    gamepads.plug([_FakeGamepad('1')]);
+    await pumpEventQueue();
+    await event('button', 'KEYCODE_BUTTON_R2', 1);
+    expect(bridge.report.bytes[DS3Input.r2.analogByte], 255);
+    await event('analog', 'AXIS_RTRIGGER', .5);
+    await event('button', 'KEYCODE_BUTTON_R2', 1);
+    expect(bridge.report.bytes[DS3Input.r2.analogByte], 128);
+    await event('analog', 'AXIS_RTRIGGER', 0);
+    expect(bridge.report.isPressed(.r2), isFalse);
   });
 
   test('releases what a gamepad holds when it disconnects', () async {

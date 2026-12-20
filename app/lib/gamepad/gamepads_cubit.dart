@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:gamepads/gamepads.dart';
 
 import '/common/common.dart';
+import 'gamepad_profiles_cubit.dart';
 import 'gamepad_state.dart';
 
 part 'gamepads_state.dart';
 
 class GamepadsCubit extends Cubit<GamepadsState> with Loggable {
-  GamepadsCubit() : super(GamepadsState()) {
+  GamepadsCubit(GamepadProfilesCubit profiles)
+    : super(GamepadsState(profiles)) {
     _pollingTimer = .periodic(const Duration(seconds: 1), (_) async {
       final gamepads = await Gamepads.list();
       _onNewGamepads(gamepads);

@@ -1,7 +1,9 @@
 part of 'gamepads_cubit.dart';
 
 final class GamepadsState extends Iterable<GamepadController> {
-  GamepadsState() : _gamepads = {};
+  GamepadsState(this._profiles) : _gamepads = {};
+
+  final GamepadProfilesCubit _profiles;
 
   final Map<String, GamepadController> _gamepads;
 
@@ -11,7 +13,7 @@ final class GamepadsState extends Iterable<GamepadController> {
 
   set selected(GamepadController? gamepad) => switch (gamepad) {
     GamepadController(:final id) when _gamepads.containsKey(id) =>
-      _selected = .new(_gamepads[id]!),
+      _selected = .new(_gamepads[id]!, _profiles),
     _ => null,
   };
 
@@ -25,7 +27,7 @@ final class GamepadsState extends Iterable<GamepadController> {
     }
   }
 
-  GamepadsState get clone => GamepadsState()
+  GamepadsState get clone => GamepadsState(_profiles)
     .._gamepads.addAll(_gamepads)
     .._selected = _selected;
 

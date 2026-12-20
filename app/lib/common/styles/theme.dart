@@ -59,6 +59,28 @@ ShadThemeData _themeData(bool isDark) {
       ),
       padding: const .symmetric(horizontal: 24, vertical: 16),
     ),
+    sliderTheme: const ShadSliderTheme(trackHeight: 8, thumbRadius: 12),
+    switchTheme: ShadSwitchTheme(uncheckedTrackColor: secondary),
+    tabsTheme: ShadTabsTheme(
+      decoration: ShadDecoration(
+        color: background,
+        border: .all(
+          color: colorScheme.border,
+          width: .5,
+          radius: _buttonRadius,
+        ),
+      ),
+      tabDecoration: ShadDecoration(
+        border: .all(width: 0, radius: _buttonRadius),
+      ),
+      tabSelectedBackgroundColor: secondary,
+      tabSelectedHoverBackgroundColor: secondary,
+      tabForegroundColor: colorScheme.mutedForeground,
+      tabSelectedForegroundColor: colorScheme.foreground,
+      tabSelectedShadows: const [],
+      tabPadding: const .symmetric(horizontal: 8, vertical: 6),
+      gap: 16,
+    ),
     buttonSizesTheme: _buttonsSizes,
     primaryButtonTheme: ShadButtonTheme(
       backgroundColor: primary,

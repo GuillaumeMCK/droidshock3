@@ -32,9 +32,10 @@ the on-screen controls, or with a Bluetooth gamepad paired to the phone.
 - **On-screen:** every DualShock 3 button, and both analog sticks: hold a
   stick to move it.
 - **Bluetooth gamepad:** pair it in Android's Bluetooth settings, and the app
-  picks it up; with more than one, it asks which to use. **Remap Inputs** swaps
-  any two buttons. The PS3's rumble reaches the gamepad if it supports
-  vibration over Bluetooth.
+  picks it up; with more than one, it asks which to use. **Gamepad
+  Settings** swaps any two buttons, and changes the sticks' dead zones, response
+  and direction, and the triggers' dead zones, saved for each gamepad model. The
+  PS3's rumble reaches the gamepad if it supports vibration over Bluetooth.
 - **Motion:** the phone's motion sensors act as the controller's (Sixaxis).
   Turn them on or off with the rotation button.
 - **Battery saver:** the leaf button turns the screen black. Double-tap to
