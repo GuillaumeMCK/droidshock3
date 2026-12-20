@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
 import '/app/app_shell.dart';

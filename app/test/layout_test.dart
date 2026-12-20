@@ -18,7 +18,7 @@ import 'package:droidshock3/home/home_page.dart';
 import 'package:droidshock3/home/widgets/inputs/inputs.dart';
 import 'package:droidshock3/gamepad/widgets/trigger_preview.dart';
 import 'package:flutter/services.dart';
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamepads/gamepads.dart';
 import 'package:provider/provider.dart';

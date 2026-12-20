@@ -12,10 +12,10 @@ dependencies:
     path: ../packages/bridge_protocol
   utils:
     path: ../packages/utils
-  ds3:
-    path: ../packages/ds3
-  ffsds3:
-    path: ../packages/ffsds3
+  ds3_reports:
+    path: ../packages/ds3_reports
+  ds3_gadget:
+    path: ../packages/ds3_gadget
   embed_annotation: ^1.2.3
 
 dev_dependencies:

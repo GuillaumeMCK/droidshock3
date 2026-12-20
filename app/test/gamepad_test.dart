@@ -3,7 +3,7 @@ import 'package:droidshock3/gamepad/gamepad_profiles_cubit.dart';
 import 'package:droidshock3/gamepad/gamepad_settings.dart';
 import 'package:droidshock3/home/conversion.dart';
 import 'package:droidshock3/gamepad/gamepad_state.dart';
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gamepads/gamepads.dart';
 

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:bridge_client/bridge_client.dart';
 import 'package:bridge_protocol/bridge_protocol.dart';
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:test/test.dart';
 
 void main() {

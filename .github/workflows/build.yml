@@ -93,7 +93,7 @@ jobs:
 
       - name: Test
         run: |
-          for package in bridge packages/{bridge_client,bridge_protocol,ds3}; do
+          for package in bridge packages/{bridge_client,bridge_protocol,ds3_reports}; do
             (cd "$package" && dart test)
           done
           # Some tests make the bridge fail: its errors would look like theirs.

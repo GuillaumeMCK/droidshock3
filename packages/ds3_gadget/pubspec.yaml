@@ -1,4 +1,4 @@
-name: ffsds3
+name: ds3_gadget
 publish_to: none
 
 environment:
@@ -7,8 +7,8 @@ environment:
 resolution: workspace
 
 dependencies:
-  ds3:
-    path: ../ds3
+  ds3_reports:
+    path: ../ds3_reports
   utils:
     path: ../utils
   usb_gadget: ^2.1.0

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bridge_protocol/bridge_protocol.dart';
-import 'package:ffsds3/ffsds3.dart';
+import 'package:ds3_gadget/ds3_gadget.dart';
 
 import 'android_usb.dart';
 import 'logger.dart';
