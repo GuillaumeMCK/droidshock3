@@ -457,9 +457,11 @@ class _FitHeight extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) =>
-          builder(min(btnSize, constraints.maxHeight / _padRatio)),
+    return RepaintBoundary(
+      child: LayoutBuilder(
+        builder: (context, constraints) =>
+            builder(min(btnSize, constraints.maxHeight / _padRatio)),
+      ),
     );
   }
 }

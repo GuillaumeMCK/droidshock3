@@ -1,4 +1,4 @@
-import 'package:ds3/ds3.dart';
+import 'package:flutter/foundation.dart';
 
 import '/bridge/bridge_cubit.dart';
 import '/common/common.dart';
@@ -20,11 +20,16 @@ class PlayerId extends HookWidget {
   Widget build(BuildContext context) {
     final ShadThemeData(:textTheme) = context.theme;
     final BridgeCubit bridge = context.watch<BridgeCubit>();
-    final AsyncSnapshot<OutputReport> report = useStream(
-      useMemoized(() => bridge.outputReports),
+    // The PS3 repeats its reports, changed or not.
+    final AsyncSnapshot<List<bool>> states = useStream(
+      useMemoized(
+        () => bridge.outputReports
+            .map((report) => report.ledStates)
+            .distinct(listEquals),
+      ),
     );
     // Until a report arrives, the one the connection already has.
-    final List<bool> leds = report.data?.ledStates ?? bridge.ledStates;
+    final List<bool> leds = states.data ?? bridge.ledStates;
     return DefaultTextStyle(
       style: textTheme.muted.mono.xxs,
       child: Row(

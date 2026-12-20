@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
+
 import '/common/common.dart';
 
 final class JoystickState {
@@ -13,7 +15,8 @@ final class JoystickState {
   });
 
   final Offset origin;
-  final Offset xy;
+
+  final ValueListenable<Offset> xy;
   final bool isPressed;
   final void Function(Offset pos) onStart;
   final void Function(Offset pos) onMove;
@@ -26,7 +29,7 @@ JoystickState useJoystick({
   void Function(bool isPressed)? onPressed,
 }) {
   final origin = useState(Offset.zero);
-  final xy = useState(Offset.zero);
+  final xy = useValueNotifier(Offset.zero);
   final isPressed = useState(false);
   final pendingTapTimer = useRef<Timer?>(null);
 
@@ -67,7 +70,7 @@ JoystickState useJoystick({
 
   return JoystickState(
     origin: origin.value,
-    xy: xy.value,
+    xy: xy,
     isPressed: isPressed.value,
     onStart: onStart,
     onMove: onMove,

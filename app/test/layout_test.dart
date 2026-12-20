@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:auto_route/auto_route.dart';
 import 'package:bridge_client/bridge_client.dart';
+import 'package:droidshock3/app/app_router.dart';
+import 'package:droidshock3/app/app_router.gr.dart';
 import 'package:droidshock3/app/app_shell.dart';
 import 'package:droidshock3/app/app_system_ui.dart';
 import 'package:droidshock3/bridge/bridge_cubit.dart';
@@ -337,6 +340,79 @@ void main() {
     await event('analog', 'AXIS_LTRIGGER');
     await tester.pumpAndSettle();
     expect(left, at(width - 10));
+  });
+
+  testWidgets('a tap outside a sheet closes it, not one inside', (
+    tester,
+  ) async {
+    final router = AppRouter();
+    tester.view
+      ..physicalSize = const Size(412, 892)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) => BridgeCubit(BridgeProcess('/none')),
+          ),
+          BlocProvider(
+            create: (context) => GamepadProfilesCubit(storage: MemoryStorage()),
+          ),
+          BlocProvider<GamepadsCubit>(
+            create: (context) => _FakeGamepadsCubit(_Gamepad(), context.read()),
+          ),
+        ],
+        child: ShadApp.router(
+          theme: lightTheme,
+          routerConfig: router.config(
+            deepLinkBuilder: (_) => const DeepLink([AppShellRoute()]),
+          ),
+        ),
+      ),
+    );
+    Future<void> settle() async {
+      // The home page is always animated: pumpAndSettle would time out.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+    }
+
+    await settle();
+    final title = find.descendant(
+      of: find.byType(GamepadSettingsPage),
+      matching: find.text('Gamepad Settings'),
+    );
+    await tester.tap(find.text('Gamepad Settings'));
+    await settle();
+    expect(title, findsOne);
+    await tester.tap(title);
+    await settle();
+    expect(title, findsOne);
+    await tester.tapAt(const Offset(200, 40));
+    await settle();
+    expect(title, findsNothing);
+  });
+
+  testWidgets('the knob of a stick follows the finger', (tester) async {
+    await pumpHome(tester, const Size(412, 892));
+    final knobs = find.descendant(
+      of: find.byType(Joystick).first,
+      matching: find.byType(Icon),
+    );
+    final center = tester.getCenter(find.byType(Joystick).first);
+    final gesture = await tester.startGesture(center);
+    await tester.pump(const Duration(milliseconds: 50));
+    await gesture.moveBy(const Offset(10, 5));
+    await tester.pump();
+    expect(knobs, findsOne);
+    expect(
+      tester.getCenter(knobs),
+      offsetMoreOrLessEquals(center + const Offset(10, 5), epsilon: 1),
+    );
+    await gesture.up();
+    await tester.pump(const Duration(seconds: 1));
+    expect(tester.getCenter(knobs), offsetMoreOrLessEquals(center, epsilon: 1));
   });
 
   for (final (name, size, orientations) in [

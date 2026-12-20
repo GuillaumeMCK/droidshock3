@@ -3,6 +3,7 @@ import 'package:droidshock3/app/app_router.dart';
 import '/common/common.dart';
 
 import '../gamepads_cubit.dart';
+import 'pulsing_icon.dart';
 
 final class GamepadStateWidget extends HookWidget {
   const GamepadStateWidget({super.key = const .new('gamepad-state-widget')});
@@ -51,15 +52,11 @@ final class _SelectedGamepad extends HookWidget {
               ),
             ),
             ShadBadge.outline(child: Text('${gamepad?.id}')),
-            RepeatingAnimationBuilder(
-              animatable: Tween<double>(begin: 0, end: 1),
+            PulsingIcon(
+              LucideIcons.bluetoothConnected,
+              from: color1,
+              to: color2,
               duration: 500.ms,
-              repeatMode: .reverse,
-              builder: (context, value, _) => Icon(
-                LucideIcons.bluetoothConnected,
-                color: Color.lerp(color1, color2, value),
-                size: 21,
-              ),
             ),
           ],
         ),
@@ -107,13 +104,12 @@ final class _NoGamepadsWidget extends StatelessWidget {
           mainAxisAlignment: .spaceBetween,
           children: [
             Text('No gamepads found', style: textTheme.list),
-            Icon(
-                  LucideIcons.bluetoothSearching,
-                  color: colorScheme.background,
-                  size: 21,
-                )
-                .animate(autoPlay: true, onComplete: (c) => c.repeat())
-                .shimmer(color: colorScheme.primary, duration: 2.seconds),
+            PulsingIcon(
+              LucideIcons.bluetoothSearching,
+              from: colorScheme.background,
+              to: colorScheme.primary,
+              duration: 1.seconds,
+            ),
           ],
         ),
         Text(

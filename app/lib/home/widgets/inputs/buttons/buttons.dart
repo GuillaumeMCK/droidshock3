@@ -1,4 +1,5 @@
 import '/common/common.dart';
+import '/common/widgets/utils/paint_transform.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons_300.dart';
 
@@ -27,41 +28,46 @@ base class _Button extends HookWidget {
   @override
   Widget build(BuildContext context) {
     final ShadThemeData(:colorScheme, :textTheme) = context.theme;
-    final pressed = useState(false);
     final ctrl = useAnimationController(
       duration: 100.ms,
       reverseDuration: 100.ms,
     );
     return GestureDetector(
       onTapDown: (value) {
-        pressed.value = true;
         ctrl.forward();
         onPressed(true);
       },
       onTapUp: (value) {
-        pressed.value = false;
         ctrl.reverse();
         onPressed(false);
       },
       onTapCancel: () {
-        pressed.value = false;
         ctrl.reverse();
         onPressed(false);
       },
-      child: Container(
-        height: size,
-        width: size,
-        padding: padding,
-        clipBehavior: .antiAlias,
-        decoration:
-            decoration ??
-            BoxDecoration(
-              color: colorScheme.ds3Bg,
-              border: .all(color: colorScheme.ds3Border, width: 1),
-              borderRadius: .circular(size ?? 8 / 2),
-            ),
-        child: child ?? builder?.call(context) ?? SizedBox.shrink(),
-      ).animate(controller: ctrl, autoPlay: false).scale(end: Offset(.9, .9)),
+      child: RepaintBoundary(
+        child: PaintTransform(
+          listenable: ctrl,
+          transform: () {
+            final scale = 1 - .1 * ctrl.value;
+            return .diagonal3Values(scale, scale, 1);
+          },
+          child: Container(
+            height: size,
+            width: size,
+            padding: padding,
+            clipBehavior: .antiAlias,
+            decoration:
+                decoration ??
+                BoxDecoration(
+                  color: colorScheme.ds3Bg,
+                  border: .all(color: colorScheme.ds3Border, width: 1),
+                  borderRadius: .circular(size ?? 8 / 2),
+                ),
+            child: child ?? builder?.call(context) ?? SizedBox.shrink(),
+          ),
+        ),
+      ),
     );
   }
 }
