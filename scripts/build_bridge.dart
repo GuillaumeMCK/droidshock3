@@ -54,6 +54,8 @@ Future<void> _buildLibrary(String ndk) async {
       'CARGO_TARGET_DIR': '$_root/build/cargo',
     },
   );
+  // Git ignores the library, so a fresh clone has no such directory.
+  Directory('$_root/bridge/assets').createSync();
   await _run('$tools/llvm-strip', [
     '-o',
     '$_root/bridge/assets/$_library',
