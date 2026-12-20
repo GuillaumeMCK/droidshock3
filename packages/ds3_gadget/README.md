@@ -1,4 +1,4 @@
-# ffsds3
+# ds3_gadget
 
 A Dart library for emulating a Sony DualShock 3 controller over USB — make sure to check 
 out [`usb_gadget`](https://pub.dev/packages/usb_gadget) before getting started.
@@ -6,7 +6,7 @@ out [`usb_gadget`](https://pub.dev/packages/usb_gadget) before getting started.
 > reference, recorded using [usb-proxy](https://github.com/AristoChen/usb-proxy).
 
 ```
-ffsds3 (Dart library)
+ds3_gadget (Dart library)
         │  usb_gadget
         │  ConfigFS / FunctionFS
         ▼
@@ -19,8 +19,8 @@ ffsds3 (Dart library)
 ## Quick start
 
 ```dart
-import 'package:ds3/ds3.dart';
-import 'package:ffsds3/ffsds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
+import 'package:ds3_gadget/ds3_gadget.dart';
 import 'package:usb_gadget/usb_gadget.dart';
 
 final (gadget, controller) = createDualshock3();
@@ -40,7 +40,7 @@ try {
 ## Inputs
 
 Pass a value from 0 to 255: a stick axis' position, or a button's pressure,
-which presses it when not 0. The reports are in [`ds3`](../ds3).
+which presses it when not 0. The reports are in [`ds3_reports`](../ds3_reports).
 
 ```dart
 controller.input.setInput(DS3Input.cross, 255); // pressed
@@ -112,7 +112,7 @@ current state, and the full input report is printed after every change.
 Run it with:
 
 ```
-sudo dart run bin/ffsds3.dart
+sudo dart run bin/ds3_gadget.dart
 ```
 
 | Command            | Button                           |

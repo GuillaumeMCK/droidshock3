@@ -13,7 +13,7 @@ daemon, the **bridge**, and talks to it over a loopback TCP socket.
 ```
  Bluetooth gamepad ─┐
  On-screen controls ┴► app ──── TCP · loopback ────► bridge (root daemon)
-                       ▲                               │ ffsds3: DS3 USB gadget
+                       ▲                               │ ds3_gadget: DS3 USB gadget
                        │   output reports (LEDs,       │ ConfigFS / FunctionFS
                        └── rumble), from the host      ▼
                                                      PS3 (USB host)
@@ -32,16 +32,16 @@ shows that log (double-tap the USB icon), and bug reports ask for it.
 
 ## Layout
 
-| Path                        | What                                                         | Depends on                         |
-|-----------------------------|--------------------------------------------------------------|------------------------------------|
-| `app/`                      | The Flutter app                                              | `bridge_client`, `ds3`, `utils`    |
-| `bridge/`                   | The bridge daemon                                            | `ffsds3`, `bridge_protocol`, `utils` |
-| `packages/bridge_client/`   | The app's side of the bridge: starts it as root, connects    | `bridge_protocol`, `ds3`, `utils`  |
-| `packages/bridge_protocol/` | The app ↔ bridge wire protocol: ops, frames                  |                                    |
-| `packages/ffsds3/`          | DualShock 3 USB emulation over FunctionFS: [README](packages/ffsds3/README.md) | `ds3`, `utils`, `usb_gadget` |
-| `packages/ds3/`             | DualShock 3 input and output reports                         |                                    |
-| `packages/utils/`           | Logging, running commands, waiting, byte helpers             |                                    |
-| `scripts/`                  | The bridge's build script, in Dart: see [Building](#building)  | |
+| Path                        | What                                                                               | Depends on                                |
+|-----------------------------|------------------------------------------------------------------------------------|-------------------------------------------|
+| `app/`                      | The Flutter app                                                                    | `bridge_client`, `ds3_reports`, `utils`   |
+| `bridge/`                   | The bridge daemon                                                                  | `ds3_gadget`, `bridge_protocol`, `utils`  |
+| `packages/bridge_client/`   | The app's side of the bridge: starts it as root, connects                          | `bridge_protocol`, `ds3_reports`, `utils` |
+| `packages/bridge_protocol/` | The app ↔ bridge wire protocol: ops, frames                                        |                                           |
+| `packages/ds3_gadget/`      | DualShock 3 USB emulation over FunctionFS: [README](packages/ds3_gadget/README.md) | `ds3_reports`, `utils`, `usb_gadget`      |
+| `packages/ds3_reports/`     | DualShock 3 input and output reports                                               |                                           |
+| `packages/utils/`           | Logging, running commands, waiting, byte helpers                                   |                                           |
+| `scripts/`                  | The bridge's build script, in Dart: see [Building](#building)                      |                                           |
 
 Only the bridge pulls in `usb_gadget` and its Rust library: the app never
 builds them.
@@ -81,7 +81,7 @@ changes. `LOG_LEVEL=0` makes the bridge log every report.
 
 ## Dev boards
 
-On a Linux board with a USB device port, the `ffsds3` example drives the
+On a Linux board with a USB device port, the `ds3_gadget` example drives the
 emulated controller from the terminal. Most boards need external power: the
 PS3 supplies only 100 mA until it enumerates the device.
 
@@ -89,8 +89,8 @@ Run it on the board, which needs Dart and Rust (`usb_gadget`'s build hook
 builds its native library):
 
 ```bash
-cd packages/ffsds3
-sudo dart run bin/ffsds3.dart
+cd packages/ds3_gadget
+sudo dart run bin/ds3_gadget.dart
 ```
 
 ## Releases

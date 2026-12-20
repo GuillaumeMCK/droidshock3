@@ -1,7 +1,7 @@
 # bridge
 
 A single-client TCP server that runs on-device, between the app and the
-[`ffsds3`](../packages/ffsds3/README.md) USB gadget. It owns the gadget's whole lifecycle:
+[`ds3_gadget`](../packages/ds3_gadget/README.md) USB gadget. It owns the gadget's whole lifecycle:
 registration, UDC binding, HID report streaming, and teardown.
 
 ```

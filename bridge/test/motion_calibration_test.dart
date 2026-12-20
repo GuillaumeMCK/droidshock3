@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
-import 'package:ds3/ds3.dart';
-import 'package:ffsds3/ffsds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
+import 'package:ds3_gadget/ds3_gadget.dart';
 import 'package:test/test.dart';
 
 void main() {

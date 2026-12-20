@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gamepads/gamepads.dart' show GamepadController;
 import 'package:sensors_plus/sensors_plus.dart';

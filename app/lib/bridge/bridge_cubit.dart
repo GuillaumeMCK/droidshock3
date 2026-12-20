@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bridge_client/bridge_client.dart';
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:flutter/services.dart';
 
 import '/common/common.dart';

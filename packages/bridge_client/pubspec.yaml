@@ -10,8 +10,8 @@ resolution: workspace
 dependencies:
   bridge_protocol:
     path: ../bridge_protocol
-  ds3:
-    path: ../ds3
+  ds3_reports:
+    path: ../ds3_reports
   utils:
     path: ../utils
 

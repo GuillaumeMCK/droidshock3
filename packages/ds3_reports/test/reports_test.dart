@@ -1,4 +1,4 @@
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 import 'package:test/test.dart';
 
 void main() {

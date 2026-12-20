@@ -16,8 +16,8 @@ dependencies:
   # -- Local packages --
   bridge_client:
     path: ../packages/bridge_client
-  ds3:
-    path: ../packages/ds3
+  ds3_reports:
+    path: ../packages/ds3_reports
   utils:
     path: ../packages/utils
   # -- Pub packages --

@@ -9,6 +9,6 @@ workspace:
   - bridge
   - packages/bridge_client
   - packages/bridge_protocol
-  - packages/ds3
-  - packages/ffsds3
+  - packages/ds3_reports
+  - packages/ds3_gadget
   - packages/utils

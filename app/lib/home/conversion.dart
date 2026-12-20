@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 
 /// Converts normalized sensor and input values to DS3 wire format.
 extension Ds3Conversion on double {

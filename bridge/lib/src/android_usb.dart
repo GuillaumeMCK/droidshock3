@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:bridge_protocol/bridge_protocol.dart';
-import 'package:ffsds3/ffsds3.dart';
+import 'package:ds3_gadget/ds3_gadget.dart';
 import 'package:utils/utils.dart';
 
 import 'configfs.dart';

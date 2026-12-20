@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:bridge_protocol/bridge_protocol.dart';
-import 'package:ds3/ds3.dart';
+import 'package:ds3_reports/ds3_reports.dart';
 
 /// A connection to the bridge: sends it the controller's [input], and
 /// receives the host's output reports.
