@@ -13,7 +13,8 @@
 /// - 0x00–0x6F: Intensity/rumble lookup table (part 2)
 /// - 0x70–0x7F: Duplicate controller header
 /// - 0x80–0x8F: Additional configuration
-/// - 0x90–0xAF: Motion sensor calibration (accel/gyro)
+/// - 0x90–0x9F: Configuration data
+/// - 0xA0–0xAF: Motion sensor calibration (accel/gyro)
 /// - 0xB0–0xEF: Reserved/configuration
 /// - 0xF0–0xFF: Footer data
 ///
@@ -173,25 +174,19 @@ final class Eeprom {
           0x03, 0xFF, 0x00, 0x00, 0xFF, 0x44, 0x44, 0x02, //
           0x6A, 0x02, 0x6E, 0x00, 0x00, 0x00, 0x00, 0x00, //
         ])
-        // 0x90–0xAF: Motion sensor calibration data (32 bytes)
-        // Used by Report 0xEF — accessed via state[2] offset
-        // acc_x_bias/gain, acc_y_bias/gain, acc_z_bias/gain, gyro_z_offset
-        // Format: 16-bit little-endian signed values
-        ..setAll(0x90, [
-          // unknown — preserving factory bytes
-          0x00, 0x6E, 0x03, 0x92, 0x00, 0x6A,
-          // accel X bias = 0 , accel X gain = 1024 (0x0400)
-          0x00, 0x00, 0x00, 0x04,
-          // accel Y bias = 0, accel Y gain = 1024 (0x0400)
-          0x00, 0x00, 0x00, 0x04,
-          // accel Z bias = 0, accel Z gain = 1024 (0x0400)
-          0x00, 0x00, 0x00, 0x04,
-          // unknown — preserving factory bytes
-          0x00, 0x5A, 0x03, 0xA6, 0x01, 0xFE,
-          // gyro Z offset = 0
-          0x00, 0x00,
-          // unknown — preserving factory bytes
-          0x01, 0x8B, 0x02, 0x00, 0x01, 0x8F, 0x02, 0x00,
+        // 0x90–0x9F: Configuration block
+        ..setAll(0x90, const [
+          0x00, 0x6E, 0x03, 0x92, 0x00, 0x6A, 0x03, 0x96, //
+          0x00, 0x65, 0x03, 0x9B, 0x00, 0x5A, 0x03, 0xA6, //
+        ])
+        // 0xA0–0xAF: Motion sensor calibration, which the PS3 reads with
+        // Report 0xEF. 16-bit big-endian, for the sensors the app emulates.
+        ..setAll(0xA0, const [
+          0x02, 0x00, 0x01, 0x8F, // accelerometer X: 0 g is 512, 1 g is 399
+          0x02, 0x00, 0x01, 0x8F, // Y
+          0x02, 0x00, 0x01, 0x8F, // Z
+          0x02, 0x00, 0x00, 0x7D, // gyroscope: still is 512, then its trim,
+          //                         which the PS3 sends back in its reports
         ])
         // 0xB0–0xBF: Configuration block
         ..setAll(0xB0, const [
@@ -230,7 +225,7 @@ final class Eeprom {
   ///
   /// Key regions:
   /// - 0x00–0x6F: Rumble lookup table (part 2)
-  /// - 0x90–0xAF: Motion sensor calibration (accelerometer/gyroscope)
+  /// - 0xA0–0xAF: Motion sensor calibration (accelerometer/gyroscope)
   final Uint8List bankB;
 
   // ---------------------------------------------------------------------------

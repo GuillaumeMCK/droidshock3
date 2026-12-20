@@ -4,21 +4,21 @@ import 'package:ds3/ds3.dart';
 
 /// Converts normalized sensor and input values to DS3 wire format.
 extension Ds3Conversion on double {
-  /// Accelerometer m/s² → DS3 10-bit unsigned (center = 511).
-  /// DS3 range: ±2g, sensitivity: 256 LSB/g
+  /// Accelerometer m/s² → DS3 10 bits, 113 per g.
   int get toDs3Accel {
-    const lsbPerG = 256.0;
+    const perG = 113;
     const gravity = 9.80665;
-    return (this / gravity * lsbPerG + 511).round().clamp(0, 1023);
+    return _toDs3Motion(this / gravity * perG);
   }
 
-  /// Gyroscope rad/s → DS3 10-bit unsigned (center = 511).
-  /// DS3 sensitivity: 14.31 LSB/dps
+  /// Gyroscope rad/s → DS3 10 bits, about 1.4 per degree/s.
   int get toDs3Gyro {
-    const lsbPerDps = 14.31;
-    const radToDeg = 180.0 / pi;
-    return (this * radToDeg * lsbPerDps + 511).round().clamp(0, 1023);
+    const perDegree = 1.4;
+    return _toDs3Motion(this * 180 / pi * perDegree);
   }
+
+  static int _toDs3Motion(double value) =>
+      (value + InputReport.motionCenter).round().clamp(0, 1023);
 
   /// Analog pressure [0.0–1.0] → DS3 byte (0–255).
   int get toDs3Pressure => (this * 255).round().clamp(0, 255);

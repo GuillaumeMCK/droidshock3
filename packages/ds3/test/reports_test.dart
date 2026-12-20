@@ -7,7 +7,7 @@ void main() {
       final bytes = InputReport().bytes;
       expect(bytes, hasLength(48));
       expect(bytes.sublist(5, 9), [128, 128, 128, 128]);
-      expect(bytes.sublist(40), [1, 255, 1, 255, 1, 255, 1, 255]); // 511
+      expect(bytes.sublist(40), [2, 0, 2, 0, 2, 0, 2, 0]); // 512
     });
 
     test('presses and releases a button with its pressure', () {

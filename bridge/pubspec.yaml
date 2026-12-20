@@ -12,6 +12,8 @@ dependencies:
     path: ../packages/bridge_protocol
   utils:
     path: ../packages/utils
+  ds3:
+    path: ../packages/ds3
   ffsds3:
     path: ../packages/ffsds3
   embed_annotation: ^1.2.3

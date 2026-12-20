@@ -7,7 +7,7 @@
 /// | 05-08  | Sticks: left X, Y, right X, Y; 128 is centered           |
 /// | 0D-18  | Button pressures: [DS3Input.analogByte]                  |
 /// | 1E     | 0x05, as a controller sends                              |
-/// | 28-2D  | Accelerometer X, Y, Z: 10 bits, big-endian; 511 is still |
+/// | 28-2D  | Accelerometer X, Y, Z: 10 bits, big-endian; 512 is still |
 /// | 2E-2F  | Gyroscope Z, likewise                                    |
 ///
 /// The rest is 0.
@@ -30,7 +30,7 @@ final class InputReport {
   }
 
   /// A motion axis at rest.
-  static const motionCenter = 511;
+  static const motionCenter = 512;
 
   final Uint8List _bytes = .new(48);
 
