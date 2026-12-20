@@ -128,7 +128,8 @@ final class HomeCubit extends Cubit<HomeState> {
         .listen((event) {
           final AccelerometerEvent(:x, :y, :z) = event;
           _bridge
-            ..setAccel(x.toDs3Accel, y.toDs3Accel, z.toDs3Accel)
+            // Its Z axis points down, the phone's up.
+            ..setAccel(x.toDs3Accel, y.toDs3Accel, (-z).toDs3Accel)
             ..emitReport();
         });
   }

@@ -75,7 +75,7 @@ enum F4Command {
 /// |-------|---------|
 /// | 0     | Reserved (typically `0x00`) |
 /// | 1     | Streaming mode (`0x00` = off, `0x01` = on, `0x03` = with sensors) |
-/// | 2     | Sensor calibration offset into EEPROM bank 1 (typically `0x90`) |
+/// | 2     | Sensor calibration offset into EEPROM bank 1 (typically `0xA0`) |
 /// | 3     | Sensitivity mode |
 
 final class FeatureReport with Loggable {
@@ -194,7 +194,7 @@ final class FeatureReport with Loggable {
   /// - Bytes 2–5: Configuration marker (EEPROM bank 0, `0x01–0x04`)
   /// - Bytes 5–8: Current [state] bytes
   /// - Bytes `0x11`–`0x20`: Motion sensor calibration — 16 bytes from EEPROM
-  ///   bank 1 at the offset held in `state[2]` (typically `0x90`)
+  ///   bank 1 at the offset held in `state[2]` (typically `0xA0`)
   /// - Byte `0x30`: Fixed footer (`0x05`)
   ///
   /// The calibration block contains 16-bit signed accelerometer and gyroscope
