@@ -1,7 +1,18 @@
 // Builds the bridge for Android into app/assets/bridge, which the app ships:
 // first usb_gadget's Rust library, which the bridge embeds, then the bridge.
-// It needs a Dart SDK built for Android at this SDK's version: `dart build`
-// doesn't target Android yet (dart-lang/sdk#62327).
+// It needs a Dart SDK built for Android at this SDK's version: Dart doesn't
+// cross-compile to Android yet.
+//
+// TODO: Once it does, build the bridge in a build hook (hook/build.dart)
+// instead: Flutter runs it for the architecture of the APK, so the binary
+// wouldn't have to be committed. To follow:
+// - https://github.com/dart-lang/sdk/issues/28617: cross-compilation, Android
+//   included.
+// - https://github.com/dart-lang/sdk/issues/62327: the same for `dart build`,
+//   merged for Linux targets only:
+//   https://dart-review.googlesource.com/c/sdk/+/517743
+// - https://github.com/dart-lang/sdk/issues/61374: `dart compile exe` with a
+//   given runtime, which could be one built for Android.
 //
 // Usage: ANDROID_NDK_HOME=<ndk> \
 //        DART_ANDROID_BUILD=<sdk>/out/ReleaseAndroidARM64 \
