@@ -21,8 +21,7 @@ enum F4Command {
 
   /// Start automatic input report streaming (`0x02`).
   ///
-  /// The controller sends input report `0x01` approximately every 10 ms
-  /// while the PS button is held.
+  /// The controller sends input report `0x01` approximately every 10 ms.
   enableInputStreaming,
 
   /// Include motion sensor data in input reports (`0x03`).
