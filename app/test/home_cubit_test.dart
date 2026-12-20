@@ -142,6 +142,24 @@ void main() {
     expect(bridge.report.isPressed(.l2), isTrue);
   });
 
+  test('reaches the corners, as a DS3 does', () async {
+    gamepads.plug([_FakeGamepad('1')]);
+    await pumpEventQueue();
+    await event('analog', 'AXIS_X', -.7072);
+    await event('analog', 'AXIS_Y', .7072);
+    expect(bridge.report.bytes.sublist(5, 7), [0, 0]);
+
+    // Gamepads that already go further than a circle.
+    await event('analog', 'AXIS_X', .9);
+    await event('analog', 'AXIS_Y', -.9);
+    expect(bridge.report.bytes.sublist(5, 7), [255, 255]);
+
+    // Straight moves stay the same.
+    await event('analog', 'AXIS_X', .5);
+    await event('analog', 'AXIS_Y', 0);
+    expect(bridge.report.bytes.sublist(5, 7), [191, 128]);
+  });
+
   test("a trigger's button doesn't override its pressure", () async {
     gamepads.plug([_FakeGamepad('1')]);
     await pumpEventQueue();

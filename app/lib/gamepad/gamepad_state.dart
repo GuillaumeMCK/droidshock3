@@ -1,6 +1,7 @@
 import 'package:ds3/ds3.dart';
 import 'package:gamepads/gamepads.dart';
 
+import '/home/conversion.dart';
 import 'gamepad_profile.dart';
 import 'gamepad_profiles_cubit.dart';
 import 'gamepad_settings.dart';
@@ -113,7 +114,7 @@ class GamepadState {
 
   List<(Enum?, double)> _applyStick(GamepadStick stick) {
     final (x, y) = positionOf(stick);
-    final (outputX, outputY) = settingsOf(stick).apply(x, y);
+    final (outputX, outputY) = settingsOf(stick).apply(x, y).toDs3Range;
     return [(stick.x, outputX), (stick.y, outputY)];
   }
 
