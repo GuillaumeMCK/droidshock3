@@ -24,12 +24,8 @@ the on-screen controls, or with a Bluetooth gamepad paired to the phone.
    and install it.
 2. Open Droidshock 3, and allow it root access: in the prompt if there is one,
    or in your root manager.
-3. Plug the phone into the PS3.
-4. Press **PS** on the screen: the PS3 gives the controller a player number,
-   which the LEDs at the top show.
-
-While the app runs, the phone's USB port is the controller: USB debugging and
-file transfer come back when you close it.
+3. Plug the phone into the PS3: it connects on its own, and the PS3 gives the
+   controller a player number, which the LEDs at the top show.
 
 ## Controls
 
@@ -46,13 +42,7 @@ file transfer come back when you close it.
 
 ## Troubleshooting
 
-**"Out of memory" when the app starts:** it isn't about memory: the kernel
-refused a second USB gadget next to Android's own, which is common with
-versions 4.14 and 4.19. Newer versions of the app use Android's gadget instead:
-update it, and if it still fails, please [report it](#reporting-bugs).
-
-**Nothing happens on the PS3:** check the cable carries data, and press **PS**
-on the screen.
+**Nothing happens on the PS3:** check the cable carries data: some only charge.
 
 **Does my phone have USB gadget support?** In a terminal app or `adb shell`:
 
